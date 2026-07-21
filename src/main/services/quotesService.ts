@@ -93,9 +93,9 @@ interface YahooChartMeta {
 }
 
 async function fetchChartQuote(yahooSymbol: string): Promise<Quote> {
-  const url = `https://query1.finance.yahoo.invalid-test/v8/finance/chart/${encodeURIComponent(
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
     yahooSymbol
-  )}?interval=1m&range=1d&includePrePost=true` // TEMPORARY Phase E stale-indicator test — reverted immediately after
+  )}?interval=1m&range=1d&includePrePost=true`
   const res = await fetchWithBackoff(url, { Accept: 'application/json' })
   if (!res.ok) {
     throw new Error(`Yahoo chart HTTP ${res.status} for ${yahooSymbol}`)
