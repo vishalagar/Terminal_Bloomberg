@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import type { EnrichedHolding, Exchange } from '@shared/types'
 import { usePortfolioStore } from '@renderer/stores/portfolioStore'
 import { Modal } from '@renderer/components/common/Modal'
+import { SymbolSearchInput } from '@renderer/components/common/SymbolSearchInput'
 import styles from './AddStockModal.module.css'
 
 /**
@@ -93,11 +94,15 @@ export function AddStockModal({ holding, onClose }: AddStockModalProps): JSX.Ele
         <div className={styles.row}>
           <label className={styles.field}>
             <span className={styles.label}>SYMBOL</span>
-            <input
+            <SymbolSearchInput
               className={styles.input}
               value={symbol}
-              onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-              placeholder="AAPL"
+              onChange={setSymbol}
+              onSelect={(r) => {
+                setSymbol(r.symbol)
+                setExchange(r.exchange)
+              }}
+              placeholder="AAPL or company name"
               disabled={isEdit}
               autoFocus={!isEdit}
             />

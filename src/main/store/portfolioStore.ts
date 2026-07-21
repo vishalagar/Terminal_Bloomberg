@@ -134,7 +134,7 @@ export function addToWatchlist(symbol: string, exchange: Exchange): WatchlistEnt
   const watchlist = listWatchlist()
   const existing = watchlist.find((w) => w.yahooSymbol === yahooSymbol)
   if (existing) {
-    return existing
+    throw new Error(`${sym} is already in your watchlist`)
   }
   const entry: WatchlistEntry = { symbol: sym, exchange, yahooSymbol }
   watchlist.push(entry)

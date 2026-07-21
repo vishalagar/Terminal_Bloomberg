@@ -1,0 +1,99 @@
+.container {
+  position: relative;
+  display: flex;
+}
+
+/* Regardless of which className the caller passes to the <input> (each
+   caller supplies its own sizing — full-width in AddStockModal's field,
+   fixed-width in WatchlistTable's inline form), make sure it actually
+   fills whatever width the container itself ends up with. */
+.container > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.input {
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  color: var(--text-primary);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  width: 100%;
+}
+.input:focus {
+  border-color: var(--cyan);
+}
+.input:disabled {
+  color: var(--text-tertiary);
+  background: var(--bg-panel);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--bg-raised);
+  border: 1px solid var(--line-bright);
+  border-radius: var(--radius);
+  max-height: 220px;
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.status {
+  padding: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+.option:last-child {
+  border-bottom: none;
+}
+.option:hover,
+.optionActive {
+  background: var(--bg-panel);
+}
+
+.optionSymbol {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.optionName {
+  color: var(--text-secondary);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.optionExchange {
+  flex-shrink: 0;
+  color: var(--cyan);
+  border: 1px solid var(--cyan-dim);
+  border-radius: var(--radius);
+  padding: 1px 5px;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}

@@ -39,7 +39,8 @@ function currencyFor(exchange: Exchange): 'USD' | 'INR' {
   return exchange === 'US' ? 'USD' : 'INR'
 }
 
-function symbolFor(yahooSymbol: string): string {
+/** Exported for reuse by `symbolsService.ts`, which needs the same bare-symbol convention. */
+export function symbolFor(yahooSymbol: string): string {
   return yahooSymbol.replace(/\.(NS|BO)$/, '')
 }
 

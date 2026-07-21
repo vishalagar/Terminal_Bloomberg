@@ -80,7 +80,9 @@ src/
 - Cache last-good snapshot to disk; per-symbol failures don't poison the batch; UI shows stale indicator, never crashes.
 - `powerMonitor` `suspend`/`resume` events → force refresh + re-arm timers after sleep/lid-close.
 
-**IPC:** push `quotes:update` `news:update` `market:update` `portfolio:update`; invoke `portfolio:add/edit/remove/list` `watchlist:add/remove/list` `quotes:refreshNow` `autolaunch:get/set` `shell:openExternal`. (`autolaunch:get/set` and `shell:openExternal` were added in Phase D — Phase A/B/C never needed to expose them to the renderer; `window.ts`'s existing `setWindowOpenHandler` only covers `window.open`/`target=_blank`, not the plain `<a>` tags News Feed uses.)
+**IPC:** push `quotes:update` `news:update` `market:update` `portfolio:update`; invoke `portfolio:add/edit/remove/list` `watchlist:add/remove/list` `quotes:refreshNow` `autolaunch:get/set` `shell:openExternal` `symbols:search`. (`autolaunch:get/set` and `shell:openExternal` were added in Phase D — Phase A/B/C never needed to expose them to the renderer; `window.ts`'s existing `setWindowOpenHandler` only covers `window.open`/`target=_blank`, not the plain `<a>` tags News Feed uses. `symbols:search` was added post-launch, see PROGRESS.md.)
+
+**Symbol search** (post-launch addition) — `symbolsService.ts` calls Yahoo's `v1/finance/search` endpoint so the Add Holding/Watchlist forms can offer a searchable dropdown (by symbol or company name) instead of requiring the user to guess the exact ticker convention. Filters to `quoteType === 'EQUITY'` and to the exchange codes this app supports (Yahoo's search response uses a different code space than the chart endpoint's `.NS`/`.BO` suffixes — `NSI`→NSE, `BSE`→BSE, a fixed set of US venue codes→US); everything else is dropped. `SymbolSearchInput.tsx` (renderer `common/`) debounces input, renders a keyboard-navigable dropdown, and fills both symbol and exchange on selection — the underlying exchange `<select>` is kept alongside for manual entry, since Yahoo's search won't have every obscure ticker.
 
 ## Portfolio Model
 

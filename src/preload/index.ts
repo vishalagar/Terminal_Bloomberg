@@ -8,6 +8,7 @@ import type {
   NewsUpdatePayload,
   PortfolioUpdatePayload,
   QuotesUpdatePayload,
+  SymbolSearchResult,
   WatchlistEntry
 } from '@shared/types'
 
@@ -65,6 +66,10 @@ const api = {
     add: (symbol: string, exchange: Exchange): Promise<WatchlistEntry> =>
       ipcRenderer.invoke('watchlist:add', symbol, exchange),
     remove: (symbol: string): Promise<void> => ipcRenderer.invoke('watchlist:remove', symbol)
+  },
+
+  symbols: {
+    search: (query: string): Promise<SymbolSearchResult[]> => ipcRenderer.invoke('symbols:search', query)
   },
 
   autolaunch: {

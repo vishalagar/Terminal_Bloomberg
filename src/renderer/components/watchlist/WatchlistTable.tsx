@@ -4,6 +4,7 @@ import type { Exchange } from '@shared/types'
 import { usePortfolioStore } from '@renderer/stores/portfolioStore'
 import { useQuotesStore } from '@renderer/stores/quotesStore'
 import { PriceCell } from '@renderer/components/common/PriceCell'
+import { SymbolSearchInput } from '@renderer/components/common/SymbolSearchInput'
 import styles from './WatchlistTable.module.css'
 
 /**
@@ -44,11 +45,15 @@ export function WatchlistTable(): JSX.Element {
         <span className={styles.title}>WATCHLIST</span>
         <span className={styles.count}>{watchlist.length}</span>
         <form className={styles.addForm} onSubmit={(e) => void handleAdd(e)}>
-          <input
+          <SymbolSearchInput
             className={styles.input}
-            placeholder="SYMBOL"
             value={symbol}
-            onChange={(e) => setSymbol(e.target.value.toUpperCase())}
+            onChange={setSymbol}
+            onSelect={(r) => {
+              setSymbol(r.symbol)
+              setExchange(r.exchange)
+            }}
+            placeholder="SYMBOL or name"
           />
           <select className={styles.select} value={exchange} onChange={(e) => setExchange(e.target.value as Exchange)}>
             <option value="US">US</option>

@@ -13,6 +13,7 @@ import { getMainWindow } from './window'
 import { schedulerEvents, refreshNow, subscribeSymbols, getSymbols, DEFAULT_SYMBOLS } from './services/scheduler'
 import * as cache from './services/cache'
 import * as portfolioStore from './store/portfolioStore'
+import { searchSymbols } from './services/symbolsService'
 import { getAutoLaunch, setAutoLaunch } from './autolaunch'
 import { refreshTrayMenu } from './tray'
 
@@ -113,6 +114,8 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('watchlist:list', () => portfolioStore.listWatchlist())
+
+  ipcMain.handle('symbols:search', (_event, query: string) => searchSymbols(query))
 
   // Phase D additions below: renderer needs to read/set launch-at-login
   // (Settings panel) and open news links in the OS browser (news items are

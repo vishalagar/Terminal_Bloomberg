@@ -149,3 +149,11 @@ export interface PortfolioUpdatePayload {
   holdings: EnrichedHolding[]
   totals: { USD: CurrencyTotals; INR: CurrencyTotals }
 }
+
+/** One match from `symbols:search` (Yahoo's search endpoint), filtered to
+ *  EQUITY instruments on exchanges this app supports (US/NSE/BSE). */
+export interface SymbolSearchResult {
+  symbol: string
+  name: string
+  exchange: Exchange
+}
