@@ -1,0 +1,31 @@
+# Packaging config — filled in and verified during Phase E (real NSIS build
+# run on this machine; mac/dmg config verified by review only, see
+# PROGRESS.md — dmg targets can't be produced on Windows).
+appId: com.vishal.terminal
+productName: Terminal
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - out/**/*
+win:
+  target: nsis
+  icon: resources/icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+mac:
+  target: dmg
+  icon: resources/icon.png
+  # Ad-hoc signing ("-" = sign with no identity/certificate) rather than
+  # `identity: null` (which skips signing entirely) — per ARCHITECTURE.md,
+  # a fully unsigned app often refuses to even launch on Apple Silicon.
+  # Ad-hoc gives it a valid (if untrusted) signature, which is enough to
+  # run locally after the user does "Open Anyway" / `xattr -cr` once.
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+linux:
+  target: AppImage
+  icon: resources/icon.png

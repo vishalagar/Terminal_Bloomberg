@@ -1,0 +1,115 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 300px;
+  font-family: var(--font-mono);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+}
+
+.input,
+.select {
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  color: var(--text-primary);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.input:focus,
+.select:focus {
+  border-color: var(--cyan);
+}
+.input:disabled,
+.select:disabled {
+  color: var(--text-tertiary);
+  background: var(--bg-panel);
+}
+
+.modeToggle {
+  display: flex;
+  gap: 4px;
+}
+
+.modeButton {
+  flex: 1;
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  color: var(--text-tertiary);
+  border-radius: var(--radius);
+  padding: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.modeButtonActive {
+  color: var(--amber);
+  border-color: var(--amber-dim);
+  background: var(--amber-glow);
+}
+
+.error {
+  color: var(--down);
+  font-size: 11px;
+  background: var(--down-dim);
+  border: 1px solid var(--down);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.submitButton {
+  background: var(--amber-glow);
+  border: 1px solid var(--amber-dim);
+  color: var(--amber);
+  border-radius: var(--radius);
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.submitButton:hover {
+  border-color: var(--amber);
+}
+.submitButton:disabled {
+  opacity: 0.5;
+}
+
+.cancelButton {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.cancelButton:hover {
+  border-color: var(--line-bright);
+  color: var(--text-primary);
+}

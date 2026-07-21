@@ -1,0 +1,129 @@
+import { ipcMain, shell } from 'electron'
+import type {
+  AddHoldingInput,
+  EditHoldingPatch,
+  Exchange,
+  MarketUpdatePayload,
+  NewsItem,
+  NewsUpdatePayload,
+  Quote,
+  QuotesUpdatePayload
+} from '@shared/types'
+import { getMainWindow } from './window'
+import { schedulerEvents, refreshNow, subscribeSymbols, getSymbols, DEFAULT_SYMBOLS } from './services/scheduler'
+import * as cache from './services/cache'
+import * as portfolioStore from './store/portfolioStore'
+import { getAutoLaunch, setAutoLaunch } from './autolaunch'
+import { refreshTrayMenu } from './tray'
+
+/**
+ * Wires the scheduler's push events to `webContents.send` and registers
+ * invoke handlers, including Phase C's portfolio/watchlist CRUD.
+ *
+ * Payload shapes live in `@shared/types` rather than being defined here:
+ * `preload/index.ts` needs them too, and `src/renderer/env.d.ts` pulls
+ * preload's types in via `import type { Api } from '../preload'` — if
+ * preload imported them from this file instead, that type-only import
+ * chain would drag `main/window.ts` and the whole service layer into the
+ * renderer's (`tsconfig.web.json`) project boundary, which tsc's project
+ * references reject.
+ */
+
+function broadcast(channel: string, payload: unknown): void {
+  const win = getMainWindow()
+  if (win && !win.isDestroyed()) {
+    win.webContents.send(channel, payload)
+  }
+}
+
+/**
+ * Re-point the scheduler at Phase B's test symbols plus whatever the
+ * portfolio/watchlist now hold. `subscribeSymbols` only replaces the polled
+ * set, so any symbol dropped from it also has its now-orphaned cached quote
+ * removed here — otherwise it'd sit in `cache.ts` forever, never refreshed
+ * and never marked stale.
+ */
+function resyncScheduler(): void {
+  const previous = new Set(getSymbols())
+  const next = [...DEFAULT_SYMBOLS, ...portfolioStore.allSymbols()]
+  subscribeSymbols(next)
+  const nextSet = new Set(next)
+  for (const symbol of previous) {
+    if (!nextSet.has(symbol)) cache.removeQuote(symbol)
+  }
+}
+
+/** Push fresh P&L to the renderer — called on portfolio mutation and on every quotes refresh. */
+function broadcastPortfolio(): void {
+  broadcast('portfolio:update', portfolioStore.computePortfolio(cache.getQuotes()))
+}
+
+export function registerIpc(): void {
+  // Seed the scheduler with whatever was persisted from a previous run.
+  resyncScheduler()
+
+  schedulerEvents.on('quotes', (quotes: Quote[]) => {
+    broadcast('quotes:update', { quotes, lastError: cache.getLastQuotesError() } satisfies QuotesUpdatePayload)
+    broadcastPortfolio()
+  })
+
+  schedulerEvents.on('news', (items: NewsItem[]) => {
+    broadcast('news:update', { items, lastError: cache.getLastNewsError() } satisfies NewsUpdatePayload)
+  })
+
+  schedulerEvents.on('market', (sessions: MarketUpdatePayload) => {
+    broadcast('market:update', sessions)
+  })
+
+  ipcMain.handle('quotes:refreshNow', async () => {
+    await refreshNow()
+    return { quotes: cache.getQuotes(), news: cache.getNews() }
+  })
+
+  ipcMain.handle('portfolio:list', () => portfolioStore.computePortfolio(cache.getQuotes()))
+
+  ipcMain.handle('portfolio:add', (_event, input: AddHoldingInput) => {
+    const holding = portfolioStore.add(input)
+    resyncScheduler()
+    broadcastPortfolio()
+    return holding
+  })
+
+  ipcMain.handle('portfolio:edit', (_event, id: string, patch: EditHoldingPatch) => {
+    const holding = portfolioStore.edit(id, patch)
+    broadcastPortfolio()
+    return holding
+  })
+
+  ipcMain.handle('portfolio:remove', (_event, id: string) => {
+    portfolioStore.remove(id)
+    resyncScheduler()
+    broadcastPortfolio()
+  })
+
+  ipcMain.handle('watchlist:add', (_event, symbol: string, exchange: Exchange) => {
+    const entry = portfolioStore.addToWatchlist(symbol, exchange)
+    resyncScheduler()
+    return entry
+  })
+
+  ipcMain.handle('watchlist:remove', (_event, symbol: string) => {
+    portfolioStore.removeFromWatchlist(symbol)
+    resyncScheduler()
+  })
+
+  ipcMain.handle('watchlist:list', () => portfolioStore.listWatchlist())
+
+  // Phase D additions below: renderer needs to read/set launch-at-login
+  // (Settings panel) and open news links in the OS browser (news items are
+  // plain anchors, not window.open, so window.ts's setWindowOpenHandler
+  // doesn't cover them).
+  ipcMain.handle('autolaunch:get', () => getAutoLaunch())
+
+  ipcMain.handle('autolaunch:set', (_event, enabled: boolean) => {
+    setAutoLaunch(enabled)
+    refreshTrayMenu()
+  })
+
+  ipcMain.handle('shell:openExternal', (_event, url: string) => shell.openExternal(url))
+}

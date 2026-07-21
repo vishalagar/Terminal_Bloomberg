@@ -1,0 +1,57 @@
+.cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.cell.stale {
+  opacity: 0.45;
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+}
+
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+.flat {
+  color: var(--flat);
+}
+
+.change {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1px 4px;
+  border-radius: var(--radius);
+  line-height: 1.4;
+}
+
+.badgePre {
+  color: var(--amber);
+  background: var(--amber-glow);
+  border: 1px solid var(--amber-dim);
+}
+
+.badgePost {
+  color: var(--cyan);
+  background: rgba(77, 216, 224, 0.1);
+  border: 1px solid var(--cyan-dim);
+}
+
+.staleDot {
+  color: var(--text-tertiary);
+  font-size: 10px;
+}

@@ -1,0 +1,120 @@
+# Architecture — "Terminal" Personal Stock Desktop App
+
+Reference doc. For task status/issues see [PROGRESS.md](./PROGRESS.md). Full planning history: `C:\Users\Vishal\.claude\plans\staged-snuggling-wand.md`.
+
+Last updated: 2026-07-21 16:45 IST
+
+## Goal
+
+Personal, Bloomberg-Terminal-styled desktop app. Auto-starts at login on Windows + Mac, runs in the system tray, shows live US + India (NSE/BSE) stock prices (incl. pre/post-market) and news, and tracks a user-entered portfolio (ticker, quantity, avg price/amount invested) with live P&L. Free/public data sources only, no paid API keys.
+
+## Stack
+
+| Concern | Choice |
+|---|---|
+| Shell | Electron |
+| Build | Vite + `electron-vite` |
+| UI | React 18 + TypeScript |
+| Styling | CSS Modules (Vite built-in, no extra deps) + a hand-rolled token system in `styles/tokens.css` |
+| State | Zustand |
+| HTTP | Node built-in `fetch`, main process only |
+| RSS | `rss-parser` |
+| Persistence | `electron-store` (JSON, `app.getPath('userData')`) |
+| Auto-launch | `app.setLoginItemSettings` (+ `auto-launch` pkg fallback) |
+| Packaging | `electron-builder` (NSIS Win, dmg Mac, ad-hoc signed) |
+
+Electron chosen over Tauri/native because it's the only option covering cross-platform + auto-launch + tray + fully custom dense UI from one easy-to-read codebase.
+
+**Rule:** all network I/O (quotes, news) happens in the main process only — avoids CORS, centralizes rate-limiting. Renderer talks to main via `contextBridge` IPC (`contextIsolation: true`, `nodeIntegration: false`).
+
+## Project Structure
+
+```
+src/
+├── main/
+│   ├── index.ts            # lifecycle, window+tray+auto-launch bootstrap
+│   ├── window.ts            # BrowserWindow, hide-on-close
+│   ├── tray.ts               # tray menu
+│   ├── autolaunch.ts         # setLoginItemSettings
+│   ├── ipc.ts                 # ipcMain handlers
+│   ├── services/
+│   │   ├── quotesService.ts  # Yahoo fetch/normalize/backoff
+│   │   ├── newsService.ts    # RSS fetch/parse/dedupe
+│   │   ├── marketHours.ts    # US/IST session state
+│   │   ├── scheduler.ts      # market-hours-aware polling + powerMonitor
+│   │   └── cache.ts          # in-memory + last-good snapshot
+│   └── store/portfolioStore.ts
+├── preload/index.ts
+├── renderer/
+│   ├── App.tsx
+│   ├── stores/                # quotes, news, portfolio, market
+│   ├── components/            # layout, portfolio, watchlist, news, market, common
+│   └── styles/                # design tokens (Phase D)
+└── shared/types.ts            # Quote, NewsItem, Holding, MarketSession
+```
+
+## Auto-Launch
+
+- `setLoginItemSettings({ openAtLogin: true, openAsHidden: true, args: ['--hidden'] })`.
+- `--hidden` flag on startup → skip window, go straight to tray.
+- `window.on('close')` → hide, not quit, unless tray "Quit" sets an `isQuitting` flag.
+- **Apple Silicon:** unsigned apps often won't launch at all on M-series. `electron-builder` mac config needs ad-hoc signing (`identity: "-"`, `hardenedRuntime: false`); document `xattr -cr` / "Open Anyway" for first run.
+
+## Data Layer
+
+**Quotes** — Yahoo Finance unofficial endpoints (only free source with US + India pre/post-market coverage). `QuoteProvider` interface in `quotesService.ts` keeps all three swappable:
+- Primary: `v8/finance/chart/{symbol}?interval=1m&range=1d&includePrePost=true`, per-symbol via `Promise.all`. Unauthenticated, stable. Its `meta` has no `marketState`/pre-post fields — `marketPhase` is computed independently by `marketHours.ts`, never trusted from upstream.
+- Opportunistic secondary: batched `v7/finance/quote?symbols=...`, crumb-authenticated (`fc.yahoo.com` cookie → `v1/test/getcrumb`). This handshake worked in Phase B testing and enriches quotes with `marketState`/pre/post prices when it succeeds — still wrapped so any failure just skips enrichment.
+- Fallback if Yahoo blocks entirely: Stooq CSV, behind the same interface. As of Phase B, Stooq's site is behind a JS proof-of-work anti-bot challenge and its real-time `/q/l/` path 404s outright — implemented per spec but effectively unreachable right now; only matters if Yahoo goes down entirely, and failures degrade to cached-stale gracefully. (NSE India's own API rejected as fallback — Akamai-protected, frequent 403s.)
+- Tickers: US bare symbol, NSE `.NS`, BSE `.BO`. Undocumented API — personal/non-commercial use only.
+
+**News** — RSS via `rss-parser`'s `parseString`, fed by our own `fetch` + browser UA (its `parseURL` got 403s from CDNs a manual UA sailed through):
+- US: MarketWatch Top Stories, CNBC Finance (`cnbc.com/id/10000664/device/rss/rss.html` — the `search.cnbc.com` RSS URL TLS-fails).
+- India: Economic Times Markets, Livemint Markets, Business Standard Markets. Moneycontrol dropped — every feed on their domain parses fine but is frozen at 23 Apr 2024 server-side (see PROGRESS.md).
+- Normalize to `NewsItem { title, link, source, pubDate, region }`, dedupe by link, sort by date, cap 20/feed.
+
+**Scheduler** — `marketHours.ts` computes session via `Intl.DateTimeFormat` (`America/New_York` / `Asia/Kolkata`):
+- US: pre 04:00–09:30 ET, regular 09:30–16:00, post 16:00–20:00.
+- India: pre-open 09:00–09:15 IST, regular 09:15–15:30 (no post session).
+- Cadence: regular → 15–20s, pre/post → 30–60s, all closed → 5–15min. News every 5min.
+- Cache last-good snapshot to disk; per-symbol failures don't poison the batch; UI shows stale indicator, never crashes.
+- `powerMonitor` `suspend`/`resume` events → force refresh + re-arm timers after sleep/lid-close.
+
+**IPC:** push `quotes:update` `news:update` `market:update` `portfolio:update`; invoke `portfolio:add/edit/remove/list` `watchlist:add/remove/list` `quotes:refreshNow` `autolaunch:get/set` `shell:openExternal`. (`autolaunch:get/set` and `shell:openExternal` were added in Phase D — Phase A/B/C never needed to expose them to the renderer; `window.ts`'s existing `setWindowOpenHandler` only covers `window.open`/`target=_blank`, not the plain `<a>` tags News Feed uses.)
+
+## Portfolio Model
+
+```
+Holding { id, symbol, exchange: NSE|BSE|US, yahooSymbol,
+  quantity, avgBuyPrice?, amountInvested?, purchaseDate?, note?, createdAt, updatedAt }
+```
+- Needs quantity + one of {avgBuyPrice, amountInvested}; derives the other.
+- Live-derived: `positionValue`, `unrealizedPnL`, `pnlPercent`, `dayChange`.
+- Persisted at `userData/portfolio.json`; add/remove updates scheduler's symbol subscriptions.
+- Native currency per row (USD/INR) + per-currency subtotals; FX-normalized grand total is a later nice-to-have.
+- Watchlist: same file, symbol-only list, no quantity, feeds same poller.
+
+## UI Screens
+
+Single dense dashboard, no routing, built in Phase D via the `frontend-design` skill. Direction: a real
+trading-desk instrument, not a generic dark dashboard — warm olive-black "phosphor CRT" surfaces
+(`--bg-void #0b0d09`), functional multi-hue color coding like Bloomberg/Eikon actually use (amber
+`#ffb400` for chrome/labels, cyan `#4dd8e0` for data accents/links/focus, green `#29d67c`/red `#ff4d4d`
+for direction) rather than one lazy neon accent, sharp 2px corners, and system fonts only (no bundled/CDN
+font files — the renderer's CSP is `default-src 'self'`): Bahnschrift for display/headers, Cascadia
+Mono/Code for the data grid, Segoe UI for body text. Signature element: `TickerTape`, a scrolling marquee
+of every tracked symbol — the one deliberately animated flourish, pauses on hover, respects
+`prefers-reduced-motion`. Layout: `TickerTape` → `MarketStatusBar` → a 2-column grid (portfolio+watchlist
+stacked left, news right), CSS Grid `gap` colored as hairline dividers between panels.
+1. Market Status Bar — US + NSE/BSE session badges, ET/IST clocks, live/stale indicator, refresh + settings entry points.
+2. Portfolio Table — price, day change, value, P&L, sortable, per-currency (USD/INR) footer totals.
+3. Watchlist Table — same price cells, no P&L, own inline add-symbol form.
+4. News Feed — region filter (All/US/India), opens externally via `shell:openExternal`; no second ticker (TickerTape already owns that role).
+5. Add/Edit Stock modal — symbol+exchange (immutable once created), qty, avg price/amount toggle, optional date/note; only basic required-field checks client-side, main's `portfolioStore.ts` validation errors surface verbatim.
+6. Settings modal — launch-at-login toggle, refresh-now, preferred-currency (local-only via `localStorage`, orders the footer totals — no FX conversion, per Portfolio Model above).
+
+Shared `common/PriceCell` (color, sign, PRE/POST badge, stale dimming) used in both tables.
+
+## Phases
+
+A: shell/tray/auto-launch → B: data layer → C: portfolio persistence → D: UI (`frontend-design` skill) → E: polish/packaging. See PROGRESS.md for current status of each.

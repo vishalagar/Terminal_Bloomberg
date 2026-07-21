@@ -1,0 +1,59 @@
+/**
+ * Design tokens — Phase D. Direction: a real trading-desk instrument, not a
+ * generic dark dashboard. Background is a warm, olive-black "phosphor CRT"
+ * void rather than neutral near-black; color-coding is functional and
+ * multi-hue (amber for labels/chrome, cyan for data accents/links, green/red
+ * for direction) the way Bloomberg/Eikon terminals actually work — not a
+ * single neon accent. Sharp 2px corners throughout: an instrument panel,
+ * not a rounded SaaS card.
+ *
+ * Fonts are system stacks only (no bundled/CDN font files) — the renderer's
+ * CSP is `default-src 'self'` with no font-src exception, and this needs to
+ * work offline. Bahnschrift (condensed grotesk, ships with Windows) gives
+ * the display role real character; Cascadia Mono/Code (ships with modern
+ * Windows Terminal/VS Code, and on this machine) gives the data grid a
+ * crisp, distinctive monospace. Both degrade gracefully on other platforms.
+ */
+
+:root {
+  /* Surfaces */
+  --bg-void: #0b0d09;
+  --bg-panel: #12140d;
+  --bg-raised: #1a1d14;
+  --bg-inset: #0e0f0a;
+
+  /* Structure */
+  --line: #2b2f22;
+  --line-bright: #3d4230;
+
+  /* Amber — chrome, labels, headers, primary brand color */
+  --amber: #ffb400;
+  --amber-dim: #8a6212;
+  --amber-glow: rgba(255, 180, 0, 0.12);
+
+  /* Cyan — data accents, links, focus ring, POST badge */
+  --cyan: #4dd8e0;
+  --cyan-dim: #1f5459;
+
+  /* Direction coding */
+  --up: #29d67c;
+  --up-dim: #123d27;
+  --down: #ff4d4d;
+  --down-dim: #401414;
+  --flat: #9a9d8a;
+
+  /* Text */
+  --text-primary: #eae7da;
+  --text-secondary: #9a9d8a;
+  --text-tertiary: #5b5f4a;
+
+  --stale-overlay: rgba(10, 11, 8, 0.55);
+  --danger: #ff4d4d;
+
+  /* Type roles */
+  --font-display: 'Bahnschrift', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --font-body: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Consolas, 'Roboto Mono', monospace;
+
+  --radius: 2px;
+}

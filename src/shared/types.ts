@@ -1,0 +1,151 @@
+/**
+ * Shared types used by both main and renderer processes.
+ *
+ * Phase A: shapes only, defined per ARCHITECTURE.md's Data Layer and
+ * Portfolio Model sections. No real producers/consumers yet — Phase B
+ * (quotes/news/market services) and Phase C (portfolio store) fill these
+ * in with real usage.
+ */
+
+/** Exchange a symbol trades on. */
+export type Exchange = 'NSE' | 'BSE' | 'US'
+
+/** Which part of the trading day a quote was captured in. */
+export type MarketPhase = 'PRE' | 'REGULAR' | 'POST' | 'CLOSED'
+
+/**
+ * A single price quote for a symbol, normalized from whichever upstream
+ * provider (Yahoo chart endpoint primarily, Stooq CSV fallback) served it.
+ *
+ * Phase B note: Yahoo's `v8/finance/chart` meta (the primary source) does
+ * NOT include a `marketState` field or pre/post prices — confirmed against
+ * live responses. `marketPhase` below is therefore computed independently
+ * by `marketHours.ts`, not trusted from upstream. `marketState`/pre-post
+ * prices are populated only when the opportunistic `v7/finance/quote`
+ * secondary succeeds (crumb auth is brittle — often unavailable).
+ */
+export interface Quote {
+  symbol: string
+  /** Symbol as sent to the upstream provider, e.g. `RELIANCE.NS`, `AAPL`. */
+  yahooSymbol: string
+  exchange: Exchange
+  price: number
+  previousClose: number
+  change: number
+  changePercent: number
+  currency: 'USD' | 'INR'
+  marketPhase: MarketPhase
+  /** Epoch ms of when this quote was captured upstream. */
+  timestamp: number
+  /** True if this is a cached last-good snapshot rather than a fresh fetch. */
+  stale: boolean
+  /** Set alongside `stale: true` — the error that made this quote go stale. */
+  staleReason?: string
+  /** Same as `price` for a regular-session quote; kept explicit since it's
+   *  a first-class field on both upstream Yahoo endpoints. */
+  regularMarketPrice: number
+  /** Only populated when the opportunistic v7 quote endpoint succeeds. */
+  preMarketPrice?: number
+  postMarketPrice?: number
+  /** Raw upstream session flag (e.g. `PRE`, `REGULAR`, `POSTPOST`) from the
+   *  v7 endpoint, when available. Informational only — `marketPhase` above
+   *  is the value the UI should actually key off of. */
+  marketState?: string
+  shortName?: string
+  /** Which provider actually served this quote. */
+  provider: 'yahoo-chart' | 'yahoo-quote' | 'stooq'
+}
+
+/** A single normalized, deduped news headline. */
+export interface NewsItem {
+  title: string
+  link: string
+  source: string
+  /** Epoch ms. */
+  pubDate: number
+  region: 'US' | 'IN'
+}
+
+/** Computed US/India market session state, refreshed by `marketHours.ts`. */
+export interface MarketSession {
+  market: 'US' | 'IN'
+  phase: MarketPhase
+  /** Current local time in the market's timezone, formatted for display. */
+  localTime: string
+  timezone: 'America/New_York' | 'Asia/Kolkata'
+}
+
+/** IPC push payload for the `quotes:update` channel. */
+export interface QuotesUpdatePayload {
+  quotes: Quote[]
+  lastError: string | null
+}
+
+/** IPC push payload for the `news:update` channel. */
+export interface NewsUpdatePayload {
+  items: NewsItem[]
+  lastError: string | null
+}
+
+/** IPC push payload for the `market:update` channel. */
+export type MarketUpdatePayload = { US: MarketSession; IN: MarketSession }
+
+/** A user-entered portfolio position. Matches ARCHITECTURE.md's Portfolio Model. */
+export interface Holding {
+  id: string
+  symbol: string
+  exchange: Exchange
+  yahooSymbol: string
+  quantity: number
+  avgBuyPrice?: number
+  amountInvested?: number
+  purchaseDate?: string
+  note?: string
+  createdAt: number
+  updatedAt: number
+}
+
+/** A watchlist entry: symbol-only, no quantity, feeds the same poller as holdings. */
+export interface WatchlistEntry {
+  symbol: string
+  exchange: Exchange
+  yahooSymbol: string
+}
+
+/** Input for `portfolio:add` — requires quantity + one of avgBuyPrice/amountInvested. */
+export interface AddHoldingInput {
+  symbol: string
+  exchange: Exchange
+  quantity: number
+  avgBuyPrice?: number
+  amountInvested?: number
+  purchaseDate?: string
+  note?: string
+}
+
+/** Input for `portfolio:edit` — symbol/exchange are immutable after creation. */
+export type EditHoldingPatch = Partial<Omit<AddHoldingInput, 'symbol' | 'exchange'>>
+
+/** A holding enriched with live P&L. Fields are null when no quote is cached yet for its symbol. */
+export interface EnrichedHolding extends Holding {
+  currentPrice: number | null
+  positionValue: number | null
+  unrealizedPnL: number | null
+  pnlPercent: number | null
+  dayChange: number | null
+  currency: 'USD' | 'INR' | null
+  /** True if enriched from a stale cached quote, or no quote at all. */
+  stale: boolean
+}
+
+export interface CurrencyTotals {
+  positionValue: number
+  unrealizedPnL: number
+  dayChange: number
+}
+
+/** IPC push payload for the `portfolio:update` channel, and the return shape of `portfolio:list`. */
+export interface PortfolioUpdatePayload {
+  holdings: EnrichedHolding[]
+  totals: { USD: CurrencyTotals; INR: CurrencyTotals }
+}

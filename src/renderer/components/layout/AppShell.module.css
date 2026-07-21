@@ -1,0 +1,34 @@
+.shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.left {
+  display: grid;
+  grid-template-rows: 1.3fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  min-height: 0;
+}
+
+.panelSurface {
+  background: var(--bg-void);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panelSurface > * {
+  flex: 1;
+  min-height: 0;
+}
