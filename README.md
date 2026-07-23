@@ -7,11 +7,13 @@ Built for a single user who wants terminal-grade information density at a glance
 ## Features
 
 - **Live prices** for US stocks and Indian NSE/BSE listings, including pre-market and post-market state, refreshed on a market-hours-aware schedule (fast during regular trading, slower when markets are closed).
-- **Financial news** merged from 5 sources (MarketWatch, CNBC, Economic Times, Livemint, Business Standard), filterable by US/India.
+- **Financial news** merged from 5 sources (MarketWatch, CNBC, Economic Times, Livemint, Business Standard), filterable by US/India. Headlines about stocks you hold or watch are highlighted, with a **★ MINE** filter to show only those.
 - **Portfolio tracking** — add holdings by ticker + quantity, with either an average buy price or a total amount invested. See live position value, unrealized P&L, and day change, with separate USD and INR totals.
 - **Watchlist** for symbols you track but don't own.
+- **Symbol search / autocomplete** — find a stock by ticker *or* company name; the dropdown shows name + exchange so you don't have to guess the exact symbol.
+- **Stock detail panel** — click any symbol (portfolio, watchlist, or ticker tape) for a price-history chart (1D/1M/6M), day/52-week ranges, volume, market cap, P/E, EPS, quarterly-earnings bars, and next-earnings / dividend dates.
 - **Auto-launch at login** on Windows and macOS, minimizes to the system tray instead of quitting.
-- **Dense, distinctive terminal UI** — dark, amber/cyan functional color-coding, monospace data grid, scrolling ticker tape — not a generic dashboard template.
+- **Modern dark dashboard UI** — the "Clean Desk" look: cool neutral layered surfaces, floating rounded cards, a single azure accent, tabular monospace numerals, and a scrolling ticker tape. Serious and dense, not a generic template.
 - Stale-data indicators, keyboard shortcuts (`N` add holding, `R` refresh now, `Esc` close modal), and empty states.
 
 ## Getting started
@@ -48,8 +50,10 @@ Electron, React 18 + TypeScript, Vite (`electron-vite`), Zustand for state, `ele
 
 ## Project docs
 
+- [`CHANGELOG.md`](./CHANGELOG.md) — everything shipped, newest first.
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — system design: data sources, IPC contract, portfolio model, auto-launch/packaging details.
 - [`PROGRESS.md`](./PROGRESS.md) — build history, verification log, and known limitations.
+- [`DESIGN_REVAMP.md`](./DESIGN_REVAMP.md) — the "Clean Desk" UI redesign spec (tokens + per-component notes).
 
 ## Data sources & disclaimer
 
