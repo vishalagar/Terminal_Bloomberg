@@ -165,7 +165,8 @@ interface CrumbAuth {
 
 let cachedCrumb: CrumbAuth | null = null
 
-async function getCrumb(): Promise<CrumbAuth | null> {
+/** Exported for `stockDetailService.ts`, which hits the same crumb-authed quoteSummary family. */
+export async function getCrumb(): Promise<CrumbAuth | null> {
   if (cachedCrumb && cachedCrumb.expiresAt > Date.now()) {
     return cachedCrumb
   }

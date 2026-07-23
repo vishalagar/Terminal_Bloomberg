@@ -102,6 +102,15 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.symbolCell:hover .symbol {
+  color: var(--cyan);
 }
 
 .symbol {

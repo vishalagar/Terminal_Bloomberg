@@ -18,20 +18,20 @@ function directionClass(changePercent: number): string {
   return changePercent > 0 ? styles.up : styles.down
 }
 
-function TapeItem({ quote }: { quote: Quote }): JSX.Element {
+function TapeItem({ quote, onOpenDetail }: { quote: Quote; onOpenDetail?: (yahooSymbol: string) => void }): JSX.Element {
   const sign = quote.changePercent > 0 ? '+' : ''
   return (
-    <span className={styles.item}>
+    <button type="button" className={styles.item} onClick={() => onOpenDetail?.(quote.yahooSymbol)} title={`Open ${quote.symbol} detail`}>
       <span className={styles.symbol}>{quote.symbol}</span>
       <span className={directionClass(quote.changePercent)}>
         {quote.price.toFixed(2)} {sign}
         {quote.changePercent.toFixed(2)}%
       </span>
-    </span>
+    </button>
   )
 }
 
-export function TickerTape(): JSX.Element {
+export function TickerTape({ onOpenDetail }: { onOpenDetail?: (yahooSymbol: string) => void }): JSX.Element {
   const quotes = useQuotesStore((s) => s.quotes)
   const holdings = usePortfolioStore((s) => s.holdings)
   const watchlist = usePortfolioStore((s) => s.watchlist)
@@ -55,10 +55,10 @@ export function TickerTape(): JSX.Element {
     <div className={styles.strip}>
       <div className={styles.track} style={{ '--duration': `${duration}s` } as React.CSSProperties}>
         {tapeQuotes.map((q) => (
-          <TapeItem key={`a-${q.yahooSymbol}`} quote={q} />
+          <TapeItem key={`a-${q.yahooSymbol}`} quote={q} onOpenDetail={onOpenDetail} />
         ))}
         {tapeQuotes.map((q) => (
-          <TapeItem key={`b-${q.yahooSymbol}`} quote={q} />
+          <TapeItem key={`b-${q.yahooSymbol}`} quote={q} onOpenDetail={onOpenDetail} />
         ))}
       </div>
     </div>

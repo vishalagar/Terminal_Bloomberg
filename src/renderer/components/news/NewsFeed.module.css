@@ -73,6 +73,26 @@
   color: var(--cyan);
 }
 
+/* Headline that mentions a held/watched symbol: amber left rail + tint. */
+.tracked {
+  border-left: 2px solid var(--amber);
+  background: rgba(255, 180, 0, 0.05);
+}
+.tracked:hover {
+  background: rgba(255, 180, 0, 0.09);
+}
+
+.trackedChip {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--bg-void);
+  background: var(--amber);
+  border-radius: var(--radius);
+  padding: 0 5px;
+}
+
 .meta {
   display: flex;
   gap: 8px;

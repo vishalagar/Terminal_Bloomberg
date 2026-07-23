@@ -1,6 +1,7 @@
 import { ipcMain, shell } from 'electron'
 import type {
   AddHoldingInput,
+  DetailRange,
   EditHoldingPatch,
   Exchange,
   MarketUpdatePayload,
@@ -11,9 +12,11 @@ import type {
 } from '@shared/types'
 import { getMainWindow } from './window'
 import { schedulerEvents, refreshNow, subscribeSymbols, getSymbols, DEFAULT_SYMBOLS } from './services/scheduler'
+import { getMarketSessions } from './services/marketHours'
 import * as cache from './services/cache'
 import * as portfolioStore from './store/portfolioStore'
 import { searchSymbols } from './services/symbolsService'
+import { fetchStockDetail } from './services/stockDetailService'
 import { getAutoLaunch, setAutoLaunch } from './autolaunch'
 import { refreshTrayMenu } from './tray'
 
@@ -43,9 +46,18 @@ function broadcast(channel: string, payload: unknown): void {
  * set, so any symbol dropped from it also has its now-orphaned cached quote
  * removed here — otherwise it'd sit in `cache.ts` forever, never refreshed
  * and never marked stale.
+ *
+ * `previous` must include both the scheduler's in-memory set *and* whatever
+ * `cache.ts` already has cached — the in-memory set alone resets to
+ * `DEFAULT_SYMBOLS` on every process start, so a symbol removed from the
+ * watchlist/portfolio in an earlier run (before this process existed) would
+ * never be in `getSymbols()` and so'd never be diffed out here, leaving a
+ * permanently `stale: true` quote sitting in the cache — which in turn trips
+ * `MarketStatusBar`'s global "STALE" indicator forever, even though every
+ * symbol actually being tracked is updating live.
  */
 function resyncScheduler(): void {
-  const previous = new Set(getSymbols())
+  const previous = new Set([...getSymbols(), ...cache.getQuotes().map((q) => q.yahooSymbol)])
   const next = [...DEFAULT_SYMBOLS, ...portfolioStore.allSymbols()]
   subscribeSymbols(next)
   const nextSet = new Set(next)
@@ -80,6 +92,23 @@ export function registerIpc(): void {
     await refreshNow()
     return { quotes: cache.getQuotes(), news: cache.getNews() }
   })
+
+  // Snapshot getters so a freshly-loaded renderer can PULL the current
+  // cached state on mount instead of relying on catching the next push.
+  // Without these, a renderer that subscribes after the scheduler's initial
+  // emit misses it — and since news only re-polls every few minutes, the
+  // news panel would sit on "Waiting for the first news fetch…" long after
+  // main already has 90 items cached. (Quotes hid this by re-polling every
+  // ~17s; news didn't.) Mirrors how `portfolio:list` is pulled on init.
+  ipcMain.handle('quotes:current', () => {
+    return { quotes: cache.getQuotes(), lastError: cache.getLastQuotesError() } satisfies QuotesUpdatePayload
+  })
+
+  ipcMain.handle('news:current', () => {
+    return { items: cache.getNews(), lastError: cache.getLastNewsError() } satisfies NewsUpdatePayload
+  })
+
+  ipcMain.handle('market:current', () => getMarketSessions() satisfies MarketUpdatePayload)
 
   ipcMain.handle('portfolio:list', () => portfolioStore.computePortfolio(cache.getQuotes()))
 
@@ -116,6 +145,10 @@ export function registerIpc(): void {
   ipcMain.handle('watchlist:list', () => portfolioStore.listWatchlist())
 
   ipcMain.handle('symbols:search', (_event, query: string) => searchSymbols(query))
+
+  ipcMain.handle('stock:detail', (_event, yahooSymbol: string, range: DetailRange) =>
+    fetchStockDetail(yahooSymbol, range)
+  )
 
   // Phase D additions below: renderer needs to read/set launch-at-login
   // (Settings panel) and open news links in the OS browser (news items are

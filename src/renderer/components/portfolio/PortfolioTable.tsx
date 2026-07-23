@@ -39,9 +39,10 @@ function fmtMoney(n: number | null, currency: 'USD' | 'INR' | null): string {
 interface PortfolioTableProps {
   onAdd: () => void
   onEdit: (holding: EnrichedHolding) => void
+  onOpenDetail: (yahooSymbol: string) => void
 }
 
-export function PortfolioTable({ onAdd, onEdit }: PortfolioTableProps): JSX.Element {
+export function PortfolioTable({ onAdd, onEdit, onOpenDetail }: PortfolioTableProps): JSX.Element {
   const holdings = usePortfolioStore((s) => s.holdings)
   const totals = usePortfolioStore((s) => s.totals)
   const removeHolding = usePortfolioStore((s) => s.removeHolding)
@@ -123,10 +124,10 @@ export function PortfolioTable({ onAdd, onEdit }: PortfolioTableProps): JSX.Elem
                 return (
                 <tr key={h.id}>
                   <td>
-                    <span className={styles.symbolCell}>
+                    <button type="button" className={styles.symbolCell} onClick={() => onOpenDetail(h.yahooSymbol)} title={`Open ${h.symbol} detail`}>
                       <span className={styles.symbol}>{h.symbol}</span>
                       <span className={styles.exchange}>{h.exchange}</span>
-                    </span>
+                    </button>
                   </td>
                   <td>{h.quantity}</td>
                   <td>{h.avgBuyPrice?.toFixed(2) ?? '—'}</td>

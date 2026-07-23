@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
   AddHoldingInput,
+  DetailRange,
   EditHoldingPatch,
   Exchange,
   Holding,
@@ -8,6 +9,7 @@ import type {
   NewsUpdatePayload,
   PortfolioUpdatePayload,
   QuotesUpdatePayload,
+  StockDetail,
   SymbolSearchResult,
   WatchlistEntry
 } from '@shared/types'
@@ -39,15 +41,21 @@ const api = {
   quotes: {
     /** Ask main to refresh quotes+news immediately instead of waiting for the next scheduled poll. */
     refreshNow: (): Promise<{ quotes: unknown; news: unknown }> => ipcRenderer.invoke('quotes:refreshNow'),
+    /** Pull the current cached quotes on mount (so a late subscriber doesn't wait for the next push). */
+    current: (): Promise<QuotesUpdatePayload> => ipcRenderer.invoke('quotes:current'),
     onUpdate: (callback: (payload: QuotesUpdatePayload) => void): Unsubscribe =>
       onUpdate('quotes:update', callback)
   },
 
   news: {
+    /** Pull the current cached news on mount (news re-polls only every few minutes, so catching the push is unreliable). */
+    current: (): Promise<NewsUpdatePayload> => ipcRenderer.invoke('news:current'),
     onUpdate: (callback: (payload: NewsUpdatePayload) => void): Unsubscribe => onUpdate('news:update', callback)
   },
 
   market: {
+    /** Pull the current market sessions on mount. */
+    current: (): Promise<MarketUpdatePayload> => ipcRenderer.invoke('market:current'),
     onUpdate: (callback: (payload: MarketUpdatePayload) => void): Unsubscribe =>
       onUpdate('market:update', callback)
   },
@@ -70,6 +78,12 @@ const api = {
 
   symbols: {
     search: (query: string): Promise<SymbolSearchResult[]> => ipcRenderer.invoke('symbols:search', query)
+  },
+
+  stock: {
+    /** Price history + stats + best-effort fundamentals/earnings/events for a symbol. */
+    detail: (yahooSymbol: string, range: DetailRange): Promise<StockDetail> =>
+      ipcRenderer.invoke('stock:detail', yahooSymbol, range)
   },
 
   autolaunch: {

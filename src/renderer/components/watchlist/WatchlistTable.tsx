@@ -15,7 +15,7 @@ import styles from './WatchlistTable.module.css'
  * one-line inline form fits better than a modal round-trip.
  */
 
-export function WatchlistTable(): JSX.Element {
+export function WatchlistTable({ onOpenDetail }: { onOpenDetail: (yahooSymbol: string) => void }): JSX.Element {
   const watchlist = usePortfolioStore((s) => s.watchlist)
   const addToWatchlist = usePortfolioStore((s) => s.addToWatchlist)
   const removeFromWatchlist = usePortfolioStore((s) => s.removeFromWatchlist)
@@ -85,10 +85,10 @@ export function WatchlistTable(): JSX.Element {
                 return (
                   <tr key={w.yahooSymbol}>
                     <td>
-                      <span className={styles.symbolCell}>
+                      <button type="button" className={styles.symbolCell} onClick={() => onOpenDetail(w.yahooSymbol)} title={`Open ${w.symbol} detail`}>
                         <span className={styles.symbol}>{w.symbol}</span>
                         <span className={styles.exchange}>{w.exchange}</span>
-                      </span>
+                      </button>
                     </td>
                     <td>
                       <PriceCell

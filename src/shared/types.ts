@@ -157,3 +157,71 @@ export interface SymbolSearchResult {
   name: string
   exchange: Exchange
 }
+
+// ---------------------------------------------------------------------------
+// Stock detail view (`stock:detail`) — price history chart + key stats +
+// best-effort fundamentals/earnings/events. The chart+stats come from the
+// unauthenticated v8 chart endpoint (reliable); `fundamentals` comes from the
+// crumb-authed v10 quoteSummary endpoint and is null when that's unavailable.
+// ---------------------------------------------------------------------------
+
+/** Selectable price-history window. */
+export type DetailRange = '1D' | '1M' | '6M'
+
+/** One point on the price-history line. `t` is epoch ms. */
+export interface StockDetailPoint {
+  t: number
+  price: number
+}
+
+/** Day/52-week ranges + volume, all from the chart endpoint's meta block. */
+export interface StockStats {
+  dayHigh: number | null
+  dayLow: number | null
+  fiftyTwoWeekHigh: number | null
+  fiftyTwoWeekLow: number | null
+  previousClose: number | null
+  volume: number | null
+}
+
+/** One quarter of earnings (EPS actual vs estimate, revenue). */
+export interface EarningsQuarter {
+  label: string
+  epsActual: number | null
+  epsEstimate: number | null
+  revenue: number | null
+}
+
+/** Best-effort fundamentals/events from quoteSummary — any field may be null. */
+export interface StockFundamentals {
+  marketCap: number | null
+  trailingPE: number | null
+  forwardPE: number | null
+  trailingEps: number | null
+  dividendRate: number | null
+  /** Formatted dates (e.g. `2026-07-30`) straight from Yahoo, display-only. */
+  nextEarningsDate: string | null
+  exDividendDate: string | null
+  dividendDate: string | null
+  /** Up to the last few quarters; empty if the earnings module was unavailable. */
+  earnings: EarningsQuarter[]
+}
+
+/** Return payload of `stock:detail`. */
+export interface StockDetail {
+  symbol: string
+  yahooSymbol: string
+  exchange: Exchange
+  name: string | null
+  currency: 'USD' | 'INR'
+  price: number | null
+  change: number | null
+  changePercent: number | null
+  range: DetailRange
+  points: StockDetailPoint[]
+  stats: StockStats
+  /** Null when the crumb-authed quoteSummary fetch failed (chart still shown). */
+  fundamentals: StockFundamentals | null
+  /** Set when the price chart itself failed to load. */
+  error: string | null
+}

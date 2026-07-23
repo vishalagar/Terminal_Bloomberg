@@ -103,7 +103,10 @@ trading-desk instrument, not a generic dark dashboard — warm olive-black "phos
 (`--bg-void #0b0d09`), functional multi-hue color coding like Bloomberg/Eikon actually use (amber
 `#ffb400` for chrome/labels, cyan `#4dd8e0` for data accents/links/focus, green `#29d67c`/red `#ff4d4d`
 for direction) rather than one lazy neon accent, sharp 2px corners, and system fonts only (no bundled/CDN
-font files — the renderer's CSP is `default-src 'self'`): Bahnschrift for display/headers, Cascadia
+font files — the renderer's CSP is `default-src 'self'`, with `script-src 'self'` relaxed to also allow
+`'unsafe-inline' 'unsafe-eval'` **in dev only** via a `transformIndexHtml` plugin in `electron.vite.config.ts`,
+since Vite's dev server injects an inline React-Refresh/HMR script the strict policy would otherwise block —
+blanking the dev window; the packaged build keeps the strict policy): Bahnschrift for display/headers, Cascadia
 Mono/Code for the data grid, Segoe UI for body text. Signature element: `TickerTape`, a scrolling marquee
 of every tracked symbol — the one deliberately animated flourish, pauses on hover, respects
 `prefers-reduced-motion`. Layout: `TickerTape` → `MarketStatusBar` → a 2-column grid (portfolio+watchlist
@@ -111,9 +114,10 @@ stacked left, news right), CSS Grid `gap` colored as hairline dividers between p
 1. Market Status Bar — US + NSE/BSE session badges, ET/IST clocks, live/stale indicator, refresh + settings entry points.
 2. Portfolio Table — price, day change, value, P&L, sortable, per-currency (USD/INR) footer totals.
 3. Watchlist Table — same price cells, no P&L, own inline add-symbol form.
-4. News Feed — region filter (All/US/India), opens externally via `shell:openExternal`; no second ticker (TickerTape already owns that role).
+4. News Feed — region filter (All/US/India) + a **★ MINE** toggle; headlines mentioning a held/watched ticker or company name are highlighted (amber rail + chip). Opens externally via `shell:openExternal`; no second ticker (TickerTape already owns that role).
 5. Add/Edit Stock modal — symbol+exchange (immutable once created), qty, avg price/amount toggle, optional date/note; only basic required-field checks client-side, main's `portfolioStore.ts` validation errors surface verbatim.
 6. Settings modal — launch-at-login toggle, refresh-now, preferred-currency (local-only via `localStorage`, orders the footer totals — no FX conversion, per Portfolio Model above).
+7. Stock Detail modal — click any symbol (portfolio/watchlist/ticker) → `stock:detail` (`stockDetailService.ts`): price-history chart (1D/1M/6M, inline SVG) + day/52-week ranges/volume from the v8 chart endpoint (reliable), plus best-effort market cap / P/E / EPS / quarterly-earnings bars / next-earnings + dividend dates from the crumb-authed v10 `quoteSummary` (brittle — degrades to an "unavailable" note, chart still renders).
 
 Shared `common/PriceCell` (color, sign, PRE/POST badge, stale dimming) used in both tables. A few
 keyboard shortcuts for a dense terminal app, added in Phase E: `N` opens Add Holding, `R` refreshes

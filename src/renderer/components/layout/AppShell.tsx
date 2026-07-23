@@ -11,6 +11,7 @@ import { WatchlistTable } from '@renderer/components/watchlist/WatchlistTable'
 import { NewsFeed } from '@renderer/components/news/NewsFeed'
 import { AddStockModal } from '@renderer/components/portfolio/AddStockModal'
 import { SettingsPanel } from '@renderer/components/common/SettingsPanel'
+import { StockDetailModal } from '@renderer/components/stock/StockDetailModal'
 import styles from './AppShell.module.css'
 
 /**
@@ -25,6 +26,7 @@ type StockModalState = { mode: 'add' } | { mode: 'edit'; holding: EnrichedHoldin
 export function AppShell(): JSX.Element {
   const [stockModal, setStockModal] = useState<StockModalState>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [detailSymbol, setDetailSymbol] = useState<string | null>(null)
 
   useEffect(() => {
     const unsubs = [initQuotesStore(), initNewsStore(), initMarketStore(), initPortfolioStore()]
@@ -55,7 +57,7 @@ export function AppShell(): JSX.Element {
 
   return (
     <div className={styles.shell}>
-      <TickerTape />
+      <TickerTape onOpenDetail={setDetailSymbol} />
       <MarketStatusBar onOpenSettings={() => setSettingsOpen(true)} />
 
       <div className={styles.main}>
@@ -64,10 +66,11 @@ export function AppShell(): JSX.Element {
             <PortfolioTable
               onAdd={() => setStockModal({ mode: 'add' })}
               onEdit={(holding) => setStockModal({ mode: 'edit', holding })}
+              onOpenDetail={setDetailSymbol}
             />
           </div>
           <div className={styles.panelSurface}>
-            <WatchlistTable />
+            <WatchlistTable onOpenDetail={setDetailSymbol} />
           </div>
         </div>
         <div className={styles.panelSurface}>
@@ -82,6 +85,7 @@ export function AppShell(): JSX.Element {
         />
       )}
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
+      {detailSymbol && <StockDetailModal yahooSymbol={detailSymbol} onClose={() => setDetailSymbol(null)} />}
     </div>
   )
 }

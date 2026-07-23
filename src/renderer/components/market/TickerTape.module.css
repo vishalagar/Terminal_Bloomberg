@@ -37,10 +37,21 @@
   align-items: baseline;
   gap: 6px;
   padding: 0 18px;
+  height: 26px;
   font-family: var(--font-mono);
   font-size: 11px;
   white-space: nowrap;
+  border: none;
   border-right: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.item:hover {
+  background: var(--bg-raised);
+}
+.item:hover .symbol {
+  color: var(--cyan);
 }
 
 .symbol {

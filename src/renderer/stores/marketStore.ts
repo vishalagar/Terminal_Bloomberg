@@ -13,10 +13,18 @@ export const useMarketStore = create<MarketState>(() => ({
 
 let initialized = false
 
+// Reset `initialized` on cleanup so StrictMode's dev remount re-subscribes;
+// see the note in quotesStore.ts for the full rationale.
 export function initMarketStore(): () => void {
   if (initialized) return () => {}
   initialized = true
-  return window.api.market.onUpdate((payload) => {
+  // Pull current sessions so the clocks/phase badges render immediately.
+  window.api.market.current().then((s) => useMarketStore.setState({ US: s.US, IN: s.IN }))
+  const unsubscribe = window.api.market.onUpdate((payload) => {
     useMarketStore.setState({ US: payload.US, IN: payload.IN })
   })
+  return () => {
+    initialized = false
+    unsubscribe()
+  }
 }

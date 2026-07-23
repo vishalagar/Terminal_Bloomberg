@@ -66,6 +66,8 @@ export const usePortfolioStore = create<PortfolioState>(() => ({
 
 let initialized = false
 
+// Reset `initialized` on cleanup so StrictMode's dev remount re-subscribes;
+// see the note in quotesStore.ts for the full rationale.
 export function initPortfolioStore(): () => void {
   if (initialized) return () => {}
   initialized = true
@@ -73,7 +75,11 @@ export function initPortfolioStore(): () => void {
   window.api.portfolio.list().then((payload) => usePortfolioStore.setState(payload))
   void refreshWatchlist()
 
-  return window.api.portfolio.onUpdate((payload) => {
+  const unsubscribe = window.api.portfolio.onUpdate((payload) => {
     usePortfolioStore.setState({ holdings: payload.holdings, totals: payload.totals })
   })
+  return () => {
+    initialized = false
+    unsubscribe()
+  }
 }
