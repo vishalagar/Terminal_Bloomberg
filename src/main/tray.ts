@@ -8,9 +8,7 @@ let tray: Tray | null = null
 function resourcePath(name: string): string {
   // In dev, `resources/` sits at the project root; when packaged,
   // electron-builder copies it next to the app (process.resourcesPath).
-  return app.isPackaged
-    ? join(process.resourcesPath, name)
-    : join(__dirname, '../../resources', name)
+  return app.isPackaged ? join(process.resourcesPath, name) : join(__dirname, '../../resources', name)
 }
 
 function showWindow(): void {

@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
   AddHoldingInput,
+  CallsUpdatePayload,
   DetailRange,
   EditHoldingPatch,
   Exchange,
@@ -24,7 +25,9 @@ import type {
  * `watchlist:list` (Settings/Watchlist UI needs to read the current list,
  * not just mutate it), `autolaunch:get/set` (Settings panel toggle), and
  * `shell:openExternal` (News Feed link clicks are plain anchors, so they
- * don't hit `window.ts`'s `setWindowOpenHandler`).
+ * don't hit `window.ts`'s `setWindowOpenHandler`). The `calls` bridge
+ * (advisory F&O trade signals) follows the same current()+onUpdate() shape
+ * as quotes/news/market.
  */
 
 type Unsubscribe = () => void
@@ -43,8 +46,7 @@ const api = {
     refreshNow: (): Promise<{ quotes: unknown; news: unknown }> => ipcRenderer.invoke('quotes:refreshNow'),
     /** Pull the current cached quotes on mount (so a late subscriber doesn't wait for the next push). */
     current: (): Promise<QuotesUpdatePayload> => ipcRenderer.invoke('quotes:current'),
-    onUpdate: (callback: (payload: QuotesUpdatePayload) => void): Unsubscribe =>
-      onUpdate('quotes:update', callback)
+    onUpdate: (callback: (payload: QuotesUpdatePayload) => void): Unsubscribe => onUpdate('quotes:update', callback)
   },
 
   news: {
@@ -56,8 +58,15 @@ const api = {
   market: {
     /** Pull the current market sessions on mount. */
     current: (): Promise<MarketUpdatePayload> => ipcRenderer.invoke('market:current'),
-    onUpdate: (callback: (payload: MarketUpdatePayload) => void): Unsubscribe =>
-      onUpdate('market:update', callback)
+    onUpdate: (callback: (payload: MarketUpdatePayload) => void): Unsubscribe => onUpdate('market:update', callback)
+  },
+
+  calls: {
+    /** Pull the current computed calls + regime on mount. */
+    current: (): Promise<CallsUpdatePayload> => ipcRenderer.invoke('calls:current'),
+    /** Force a full recompute (re-pulls daily history). */
+    refreshNow: (): Promise<CallsUpdatePayload> => ipcRenderer.invoke('calls:refreshNow'),
+    onUpdate: (callback: (payload: CallsUpdatePayload) => void): Unsubscribe => onUpdate('calls:update', callback)
   },
 
   portfolio: {

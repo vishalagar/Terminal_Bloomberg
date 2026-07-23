@@ -4,11 +4,14 @@ import { createMainWindow, getMainWindow } from './window'
 import { createTray } from './tray'
 import { registerIpc } from './ipc'
 import { start as startScheduler } from './services/scheduler'
+import { startCallsLoop } from './services/callsService'
 
 /**
  * Phase A entrypoint: wires window + tray + auto-launch together.
  * Phase B adds the data layer: IPC handlers/push events (`ipc.ts`) and the
- * quotes/news polling scheduler (`services/scheduler.ts`).
+ * quotes/news polling scheduler (`services/scheduler.ts`). The Calls engine
+ * (`services/callsService.ts`) runs its own market-hours-aware poll loop for
+ * advisory F&O trade signals.
  */
 
 // Launched via `setLoginItemSettings({ args: ['--hidden'] })` — start
@@ -47,6 +50,7 @@ if (!gotLock) {
     createTray()
     registerIpc()
     startScheduler()
+    startCallsLoop()
 
     app.on('activate', () => {
       // macOS convention: re-show/re-create the window when the dock

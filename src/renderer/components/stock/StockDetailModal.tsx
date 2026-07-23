@@ -18,7 +18,9 @@ function sym(currency: 'USD' | 'INR' | null): string {
 }
 
 function fmtPrice(n: number | null, currency: 'USD' | 'INR' | null): string {
-  return n == null ? '—' : `${sym(currency)}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return n == null
+    ? '—'
+    : `${sym(currency)}${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 function fmtCompact(n: number | null): string {
@@ -49,7 +51,13 @@ function PriceChart({ points, up }: { points: StockDetail['points']; up: boolean
   const color = up ? 'var(--up)' : 'var(--down)'
 
   return (
-    <svg className={styles.chart} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Price history">
+    <svg
+      className={styles.chart}
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label="Price history"
+    >
       <path d={area} fill={color} opacity={0.08} />
       <path d={line} fill="none" stroke={color} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
     </svg>
@@ -69,13 +77,20 @@ function EarningsChart({ earnings }: { earnings: EarningsQuarter[] }): JSX.Eleme
         {withEps.map((q) => {
           const beat = (q.epsActual ?? 0) >= (q.epsEstimate ?? 0)
           return (
-            <div key={q.label} className={styles.barGroup} title={`${q.label}: actual ${q.epsActual ?? '—'}, est ${q.epsEstimate ?? '—'}`}>
+            <div
+              key={q.label}
+              className={styles.barGroup}
+              title={`${q.label}: actual ${q.epsActual ?? '—'}, est ${q.epsEstimate ?? '—'}`}
+            >
               <div className={styles.barPair}>
                 <span
                   className={`${styles.bar} ${beat ? styles.barUp : styles.barDown}`}
                   style={{ height: `${Math.max(2, ((q.epsActual ?? 0) / max) * 100)}%` }}
                 />
-                <span className={styles.barEst} style={{ height: `${Math.max(2, ((q.epsEstimate ?? 0) / max) * 100)}%` }} />
+                <span
+                  className={styles.barEst}
+                  style={{ height: `${Math.max(2, ((q.epsEstimate ?? 0) / max) * 100)}%` }}
+                />
               </div>
               <span className={styles.barLabel}>{q.label}</span>
             </div>
@@ -122,7 +137,9 @@ export function StockDetailModal({ yahooSymbol, onClose }: { yahooSymbol: string
             <span className={styles.price}>{fmtPrice(detail?.price ?? null, detail?.currency ?? null)}</span>
             {detail?.changePercent != null && (
               <span className={up ? styles.up : styles.down}>
-                {detail.change != null ? `${up ? '+' : '−'}${sym(detail.currency)}${Math.abs(detail.change).toFixed(2)}` : ''}{' '}
+                {detail.change != null
+                  ? `${up ? '+' : '−'}${sym(detail.currency)}${Math.abs(detail.change).toFixed(2)}`
+                  : ''}{' '}
                 ({up ? '+' : ''}
                 {detail.changePercent.toFixed(2)}%)
               </span>
@@ -132,7 +149,11 @@ export function StockDetailModal({ yahooSymbol, onClose }: { yahooSymbol: string
 
         <div className={styles.rangeTabs}>
           {RANGES.map((r) => (
-            <button key={r} className={`${styles.rangeTab} ${range === r ? styles.rangeActive : ''}`} onClick={() => setRange(r)}>
+            <button
+              key={r}
+              className={`${styles.rangeTab} ${range === r ? styles.rangeActive : ''}`}
+              onClick={() => setRange(r)}
+            >
               {r}
             </button>
           ))}
@@ -150,11 +171,28 @@ export function StockDetailModal({ yahooSymbol, onClose }: { yahooSymbol: string
 
         {detail && (
           <div className={styles.statGrid}>
-            <Stat label="DAY RANGE" value={detail.stats.dayLow != null && detail.stats.dayHigh != null ? `${detail.stats.dayLow.toFixed(2)} – ${detail.stats.dayHigh.toFixed(2)}` : '—'} />
-            <Stat label="52-WEEK" value={detail.stats.fiftyTwoWeekLow != null && detail.stats.fiftyTwoWeekHigh != null ? `${detail.stats.fiftyTwoWeekLow.toFixed(2)} – ${detail.stats.fiftyTwoWeekHigh.toFixed(2)}` : '—'} />
+            <Stat
+              label="DAY RANGE"
+              value={
+                detail.stats.dayLow != null && detail.stats.dayHigh != null
+                  ? `${detail.stats.dayLow.toFixed(2)} – ${detail.stats.dayHigh.toFixed(2)}`
+                  : '—'
+              }
+            />
+            <Stat
+              label="52-WEEK"
+              value={
+                detail.stats.fiftyTwoWeekLow != null && detail.stats.fiftyTwoWeekHigh != null
+                  ? `${detail.stats.fiftyTwoWeekLow.toFixed(2)} – ${detail.stats.fiftyTwoWeekHigh.toFixed(2)}`
+                  : '—'
+              }
+            />
             <Stat label="PREV CLOSE" value={fmtPrice(detail.stats.previousClose, detail.currency)} />
             <Stat label="VOLUME" value={fmtCompact(detail.stats.volume)} />
-            <Stat label="MKT CAP" value={f?.marketCap != null ? `${sym(detail.currency)}${fmtCompact(f.marketCap)}` : '—'} />
+            <Stat
+              label="MKT CAP"
+              value={f?.marketCap != null ? `${sym(detail.currency)}${fmtCompact(f.marketCap)}` : '—'}
+            />
             <Stat label="P/E (TTM)" value={f?.trailingPE != null ? f.trailingPE.toFixed(1) : '—'} />
             <Stat label="FWD P/E" value={f?.forwardPE != null ? f.forwardPE.toFixed(1) : '—'} />
             <Stat label="EPS (TTM)" value={f?.trailingEps != null ? f.trailingEps.toFixed(2) : '—'} />
@@ -165,10 +203,27 @@ export function StockDetailModal({ yahooSymbol, onClose }: { yahooSymbol: string
           <div className={styles.events}>
             <div className={styles.subLabel}>DATES & EVENTS</div>
             <div className={styles.eventRow}>
-              {f.nextEarningsDate && <span className={styles.event}><b>Next earnings</b> {f.nextEarningsDate}</span>}
-              {f.exDividendDate && <span className={styles.event}><b>Ex-dividend</b> {f.exDividendDate}</span>}
-              {f.dividendDate && <span className={styles.event}><b>Dividend pay</b> {f.dividendDate}</span>}
-              {f.dividendRate != null && <span className={styles.event}><b>Div rate</b> {sym(detail.currency)}{f.dividendRate}</span>}
+              {f.nextEarningsDate && (
+                <span className={styles.event}>
+                  <b>Next earnings</b> {f.nextEarningsDate}
+                </span>
+              )}
+              {f.exDividendDate && (
+                <span className={styles.event}>
+                  <b>Ex-dividend</b> {f.exDividendDate}
+                </span>
+              )}
+              {f.dividendDate && (
+                <span className={styles.event}>
+                  <b>Dividend pay</b> {f.dividendDate}
+                </span>
+              )}
+              {f.dividendRate != null && (
+                <span className={styles.event}>
+                  <b>Div rate</b> {sym(detail.currency)}
+                  {f.dividendRate}
+                </span>
+              )}
             </div>
           </div>
         )}
@@ -176,7 +231,10 @@ export function StockDetailModal({ yahooSymbol, onClose }: { yahooSymbol: string
         {detail && f && <EarningsChart earnings={f.earnings} />}
 
         {detail && !f && !detail.error && (
-          <div className={styles.note}>Extended data (market cap, earnings, dividend dates) unavailable right now — Yahoo’s fundamentals endpoint didn’t respond. Price and ranges above are live.</div>
+          <div className={styles.note}>
+            Extended data (market cap, earnings, dividend dates) unavailable right now — Yahoo’s fundamentals endpoint
+            didn’t respond. Price and ranges above are live.
+          </div>
         )}
       </div>
     </Modal>

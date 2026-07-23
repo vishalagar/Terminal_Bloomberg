@@ -1,0 +1,445 @@
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 12px 12px;
+  overflow: hidden;
+}
+
+/* ---- Regime banner ---------------------------------------------------- */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 56px;
+  padding: 0 20px;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+.bannerStale {
+  border-top: 2px solid var(--warning);
+}
+
+.regimeItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.regimeItem b {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.regimeValue {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.regimeDot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  animation: pulseDot 4s ease-in-out infinite;
+}
+/* Pulse speed encodes VIX regime: calmer market = lazier pulse. */
+.dotLow,
+.dotNormal {
+  animation-duration: 4s;
+}
+.dotHigh {
+  animation-duration: 2s;
+}
+.dotPanic {
+  animation-duration: 0.8s;
+}
+.vixLow {
+  color: var(--flat);
+}
+.vixNormal {
+  color: var(--text-primary);
+}
+.vixHigh {
+  color: var(--warning);
+}
+.vixPanic {
+  color: var(--down);
+}
+
+.trendTrending {
+  color: var(--accent);
+  font-weight: 600;
+}
+.trendRanging {
+  color: var(--text-tertiary);
+}
+
+.fiiNote {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+.fiiInfo {
+  cursor: help;
+  border-bottom: 1px dotted var(--line-bright);
+}
+
+.gatedPill {
+  margin-left: auto;
+  padding: 4px 10px;
+  font-size: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning);
+  white-space: nowrap;
+}
+.staleTag {
+  padding: 3px 8px;
+  font-size: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* ---- Filters + disclaimer --------------------------------------------- */
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 0 8px;
+}
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.filterLabel {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-right: 2px;
+}
+.pill {
+  padding: 4px 11px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+}
+.pill:hover {
+  color: var(--text-primary);
+}
+.pillActive,
+.pillActive:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.disclaimer {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+/* ---- Table ------------------------------------------------------------ */
+.tableWrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+  text-align: left;
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  vertical-align: middle;
+}
+.num {
+  font-family: var(--font-mono);
+}
+.row {
+  cursor: pointer;
+}
+.row:hover {
+  background: var(--bg-raised);
+}
+
+.instCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+}
+.instSymbol {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.instSymbolWatch {
+  color: var(--text-secondary);
+}
+.instCell:hover .instSymbol {
+  color: var(--accent);
+}
+.instMeta {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+.badgeStrategy {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.proxyTag {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--warning);
+}
+.sideLong {
+  background: var(--up-dim);
+  color: var(--up);
+}
+.sideShort {
+  background: var(--down-dim);
+  color: var(--down);
+}
+
+.statusCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  flex: none;
+}
+.statusActive {
+  background: var(--accent);
+}
+.statusWatch {
+  background: var(--warning);
+}
+.statusLabelActive {
+  color: var(--text-primary);
+}
+.statusLabelWatch {
+  color: var(--text-secondary);
+}
+
+.stop {
+  color: var(--down);
+}
+.target {
+  color: var(--up);
+}
+.current {
+  color: var(--text-primary);
+}
+.delta {
+  display: block;
+  font-size: 11px;
+  margin-top: 1px;
+}
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+.flat {
+  color: var(--flat);
+}
+.muted {
+  color: var(--text-tertiary);
+}
+
+.conf {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-sm);
+}
+.confHigh {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.confMed {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.confLow {
+  color: var(--text-tertiary);
+}
+
+/* ---- Expanded detail strip -------------------------------------------- */
+.detailCell {
+  background: var(--bg-inset);
+  padding: 12px 16px;
+}
+.detailGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rationale {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  max-width: 720px;
+}
+.detailMeta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+.range {
+  position: relative;
+  width: 200px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  margin: 14px 0 18px;
+}
+.rangeLong {
+  background: linear-gradient(90deg, var(--down-dim), var(--up-dim));
+}
+.rangeShort {
+  background: linear-gradient(90deg, var(--up-dim), var(--down-dim));
+}
+.rangeTick {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 10px;
+  background: var(--line-bright);
+  transform: translateX(-50%);
+}
+.rangeTickLabel {
+  position: absolute;
+  top: 12px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.rangeMarker {
+  position: absolute;
+  top: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(-50%);
+}
+
+/* ---- Empty / loading -------------------------------------------------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 64px 24px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  text-align: center;
+}
+.skelRow td {
+  padding: 10px 12px;
+}
+.skel {
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  animation: skelPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 0.45;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 8px 1px currentColor;
+  }
+}
+@keyframes skelPulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .regimeDot,
+  .skel {
+    animation: none;
+  }
+}

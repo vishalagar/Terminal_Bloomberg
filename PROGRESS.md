@@ -2,7 +2,7 @@
 
 System design reference: [ARCHITECTURE.md](./ARCHITECTURE.md).
 
-Created: 2026-07-21 15:55 IST · Last updated: 2026-07-21 17:54 IST
+Created: 2026-07-21 15:55 IST · Last updated: 2026-07-23 18:00 IST
 
 ## Status
 
@@ -71,6 +71,9 @@ for a one-time machine-cache workaround this Windows host needed).
   - Built `src/renderer/components/common/SymbolSearchInput.tsx` — 275ms-debounced autocomplete, arrow-key/Enter/Escape navigable dropdown, click-to-select, shows symbol + company name + exchange tag. Selecting a result fills both symbol and exchange. Wired into `AddStockModal.tsx` and `WatchlistTable.tsx`'s inline add form, replacing the plain symbol `<input>`; the exchange `<select>` stays alongside for manual entry (Yahoo's search won't have every obscure ticker).
   - Fixed the silent dedupe: `portfolioStore.ts`'s `addToWatchlist` now throws `"{SYMBOL} is already in your watchlist"` instead of quietly returning the existing entry — surfaces through the same catch/display path `WatchlistTable.tsx` already had for other validation errors, no renderer change needed.
   - **Verified live**: `npm run typecheck` and `npm run build` both clean. Installed `playwright-core` as a throwaway dev dep (removed after), drove the real app with `_electron`: typed "reliance" into the Add Holding modal's symbol field, got 4 real dropdown results (`RS`/US, `RELIANCE`/NSE, `RELINFRA`/NSE, `RELINFRA`/BSE) with exchange tags — screenshotted. Selected `RS`/US, confirmed both fields populated correctly, submitted, holding appeared in the portfolio table. Then added `AAPL` to the watchlist twice — second attempt now shows "AAPL is already in your watchlist" instead of doing nothing — screenshotted. Driver script and screenshots deleted afterward; `portfolio.json` confirmed back to `{ holdings: [], watchlist: [] }`.
+- 2026-07-23 — **Feature: Trade Calls advisory engine.** Three algorithmic strategies (ORB-Daily, RSI2-Dip, EMA-Trend) adapted from prior intraday-bot patterns, now running on daily Yahoo OHLCV data for NIFTY, BANKNIFTY, and ~32 popular F&O single stocks. Shared regime engine gates when each strategy runs (VIX/NIFTY ADX with hysteresis). Each call displays frozen entry (the session close that met the condition), stop, target, live currentPrice from quotes pipeline, deterministic 0–10 confidence score (HIGH/MED/LOW), and status (WATCH/ACTIVE/TRIGGERED). Orchestrator: `callsService.ts` fetches daily histories, computes regime, generates calls, persists via `electron-store` at `calls.json` (hysteresis state survives restart). Poll cadence: 5min during market hours, 30min closed. UI: top-level CALLS view with dense 10-column table (Instrument, Strategy, Side, Status, Entry, Stop, Target, Current/Δ, R:R, Confidence); click-to-expand rows show rationale + CSS range visual with live-price marker; regime banner with VIX-pulse dot; pill filters. Always-visible "advisory only" disclaimer. Keyboard: `C` toggles DASHBOARD/CALLS.
+  - **Verified:** `npm run typecheck` + `npm run build` clean. Tested against real Yahoo NSE daily data: RSI(14) matched reference values, NIFTY/VIX histories fetched correctly, regime computed (NORMAL VIX, TRENDING NIFTY), real EMA-Trend/RSI2 calls generated and sorted correctly.
+- 2026-07-23 — **Code-style normalization: Prettier config.** Added `.prettierrc.json` with standardized settings (`singleQuote: true`, `semi: false`, `trailingComma: "none"`, `printWidth: 120`), `.prettierignore`, and `npm run format` script. Installed `prettier@3.9.6` as devDependency. All code now uses consistent formatting.
 
 ## Log
 - 2026-07-21 15:55 IST — Plan finalized, verified, and doc files created.

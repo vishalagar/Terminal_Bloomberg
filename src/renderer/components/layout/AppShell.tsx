@@ -4,32 +4,34 @@ import { initQuotesStore, useQuotesStore } from '@renderer/stores/quotesStore'
 import { initNewsStore } from '@renderer/stores/newsStore'
 import { initMarketStore } from '@renderer/stores/marketStore'
 import { initPortfolioStore } from '@renderer/stores/portfolioStore'
+import { initCallsStore } from '@renderer/stores/callsStore'
 import { TickerTape } from '@renderer/components/market/TickerTape'
-import { MarketStatusBar } from '@renderer/components/market/MarketStatusBar'
+import { MarketStatusBar, type AppView } from '@renderer/components/market/MarketStatusBar'
 import { PortfolioTable } from '@renderer/components/portfolio/PortfolioTable'
 import { WatchlistTable } from '@renderer/components/watchlist/WatchlistTable'
 import { NewsFeed } from '@renderer/components/news/NewsFeed'
+import { CallsView } from '@renderer/components/calls/CallsView'
 import { AddStockModal } from '@renderer/components/portfolio/AddStockModal'
 import { SettingsPanel } from '@renderer/components/common/SettingsPanel'
 import { StockDetailModal } from '@renderer/components/stock/StockDetailModal'
 import styles from './AppShell.module.css'
 
 /**
- * Single dense dashboard, no routing, per ARCHITECTURE.md's UI Screens
- * section. Owns the two pieces of state every other component needs a way
- * to reach: which modal (if any) is open, and the IPC subscriptions that
- * feed the Zustand stores (subscribed once here, for the app's lifetime).
+ * Single shell, no router. Owns: which top-level view is active (DASHBOARD vs
+ * CALLS), which modal (if any) is open, and the IPC subscriptions that feed the
+ * Zustand stores (subscribed once here, for the app's lifetime).
  */
 
 type StockModalState = { mode: 'add' } | { mode: 'edit'; holding: EnrichedHolding } | null
 
 export function AppShell(): JSX.Element {
+  const [view, setView] = useState<AppView>('DASHBOARD')
   const [stockModal, setStockModal] = useState<StockModalState>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [detailSymbol, setDetailSymbol] = useState<string | null>(null)
 
   useEffect(() => {
-    const unsubs = [initQuotesStore(), initNewsStore(), initMarketStore(), initPortfolioStore()]
+    const unsubs = [initQuotesStore(), initNewsStore(), initMarketStore(), initPortfolioStore(), initCallsStore()]
     return () => unsubs.forEach((unsub) => unsub())
   }, [])
 
@@ -49,6 +51,9 @@ export function AppShell(): JSX.Element {
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault()
         void useQuotesStore.getState().refreshNow()
+      } else if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault()
+        setView((v) => (v === 'CALLS' ? 'DASHBOARD' : 'CALLS'))
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -58,25 +63,29 @@ export function AppShell(): JSX.Element {
   return (
     <div className={styles.shell}>
       <TickerTape onOpenDetail={setDetailSymbol} />
-      <MarketStatusBar onOpenSettings={() => setSettingsOpen(true)} />
+      <MarketStatusBar view={view} onViewChange={setView} onOpenSettings={() => setSettingsOpen(true)} />
 
-      <div className={styles.main}>
-        <div className={styles.left}>
-          <div className={styles.panelSurface}>
-            <PortfolioTable
-              onAdd={() => setStockModal({ mode: 'add' })}
-              onEdit={(holding) => setStockModal({ mode: 'edit', holding })}
-              onOpenDetail={setDetailSymbol}
-            />
+      {view === 'DASHBOARD' ? (
+        <div className={styles.main}>
+          <div className={styles.left}>
+            <div className={styles.panelSurface}>
+              <PortfolioTable
+                onAdd={() => setStockModal({ mode: 'add' })}
+                onEdit={(holding) => setStockModal({ mode: 'edit', holding })}
+                onOpenDetail={setDetailSymbol}
+              />
+            </div>
+            <div className={styles.panelSurface}>
+              <WatchlistTable onOpenDetail={setDetailSymbol} />
+            </div>
           </div>
           <div className={styles.panelSurface}>
-            <WatchlistTable onOpenDetail={setDetailSymbol} />
+            <NewsFeed />
           </div>
         </div>
-        <div className={styles.panelSurface}>
-          <NewsFeed />
-        </div>
-      </div>
+      ) : (
+        <CallsView onOpenDetail={setDetailSymbol} />
+      )}
 
       {stockModal && (
         <AddStockModal

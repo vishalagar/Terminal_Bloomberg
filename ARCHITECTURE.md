@@ -22,6 +22,7 @@ Personal, Bloomberg-Terminal-styled desktop app. Auto-starts at login on Windows
 | Persistence | `electron-store` (JSON, `app.getPath('userData')`) |
 | Auto-launch | `app.setLoginItemSettings` (+ `auto-launch` pkg fallback) |
 | Packaging | `electron-builder` (NSIS Win, dmg Mac, ad-hoc signed) |
+| Code formatting | Prettier (config in `.prettierrc.json`; `npm run format`) |
 
 Electron chosen over Tauri/native because it's the only option covering cross-platform + auto-launch + tray + fully custom dense UI from one easy-to-read codebase.
 
@@ -84,6 +85,14 @@ src/
 
 **Symbol search** (post-launch addition) — `symbolsService.ts` calls Yahoo's `v1/finance/search` endpoint so the Add Holding/Watchlist forms can offer a searchable dropdown (by symbol or company name) instead of requiring the user to guess the exact ticker convention. Filters to `quoteType === 'EQUITY'` and to the exchange codes this app supports (Yahoo's search response uses a different code space than the chart endpoint's `.NS`/`.BO` suffixes — `NSI`→NSE, `BSE`→BSE, a fixed set of US venue codes→US); everything else is dropped. `SymbolSearchInput.tsx` (renderer `common/`) debounces input, renders a keyboard-navigable dropdown, and fills both symbol and exchange on selection — the underlying exchange `<select>` is kept alongside for manual entry, since Yahoo's search won't have every obscure ticker.
 
+**Trade Calls Engine** (Phase F post-launch, 2026-07-23) — advisory F&O signals for Indian instruments. Data source: Yahoo v8 `chart` endpoint daily OHLCV (`range=1d, interval=1d`), bounded concurrency (5 symbols in-flight), persisted via `electron-store` at `calls.json`. Pure-indicator modules (`src/main/calls/ta.ts`): SMA, EMA, RSI-Wilder, ATR-Wilder, ADX(14), Supertrend. Universe (`universe.ts`): NIFTY, BANKNIFTY, and ~32 popular F&O stocks (RELIANCE, HDFCBANK, ICICIBANK, TCS, INFY, SBIN, etc.). Three strategies:
+  - **ORB-Daily** (`orb.ts`) — indices only. Prior-day range stands in for the opening range; a 10-day volume filter substitutes intraday volume (Yahoo daily OHLCV carries no usable intraday index volume). Every call is flagged `isProxy: true`.
+  - **RSI2-Dip** (`rsi2.ts`) — stocks, long-only. RSI(2) < 10, Close > SMA(200), two consecutive down closes; stop 2.5×ATR; exit on close above SMA(5). Mean-reversion confirmation.
+  - **EMA-Trend** (`emaTrend.ts`) — indices + stocks, two-sided. EMA(20)/EMA(50) cross confirmed by ADX ≥ 22; initial stop 2×ATR, trailing Supertrend(10,3) that never loosens.
+  - Shared **regime engine** (`regime.ts`): VIX regime (LOW/NORMAL/HIGH/PANIC, from live quotes), NIFTY ADX(14) trend regime with hysteresis (TRENDING ≥ 25, revert < 20), FII bias hardcoded NEUTRAL. Gates: PANIC → ORB & RSI2 off; VIX < 12 → ORB off.
+
+Entry price = the daily CLOSE of the session that met the condition (not a fabricated next-open); stop and target are frozen at signal time; live `currentPrice` streamed from the quotes pipeline; deterministic 0–10 confidence score (HIGH/MED/LOW); status WATCH/ACTIVE/TRIGGERED. Orchestrator: `src/main/services/callsService.ts` fetches daily histories (Yahoo via `src/main/calls/candles.ts`), computes regime, generates calls, and persists state. Market-hours-aware poll loop: 5min during active trading hours, 30min when all markets closed. ADX hysteresis state survives app restart via `calls.json`. **IPC:** push `calls:update`; invoke `calls:current`, `calls:refreshNow`.
+
 ## Portfolio Model
 
 ```
@@ -123,11 +132,10 @@ grid was replaced in the Clean Desk revamp).
 5. Add/Edit Stock modal — symbol+exchange (immutable once created), qty, avg price/amount toggle, optional date/note; only basic required-field checks client-side, main's `portfolioStore.ts` validation errors surface verbatim.
 6. Settings modal — launch-at-login toggle, refresh-now, preferred-currency (local-only via `localStorage`, orders the footer totals — no FX conversion, per Portfolio Model above).
 7. Stock Detail modal — click any symbol (portfolio/watchlist/ticker) → `stock:detail` (`stockDetailService.ts`): price-history chart (1D/1M/6M, inline SVG) + day/52-week ranges/volume from the v8 chart endpoint (reliable), plus best-effort market cap / P/E / EPS / quarterly-earnings bars / next-earnings + dividend dates from the crumb-authed v10 `quoteSummary` (brittle — degrades to an "unavailable" note, chart still renders).
+8. Calls View — top-level dashboard tab (CALLS, alongside DASHBOARD; toggle via `C` key or click MarketStatusBar tab). Dense 10-column table: Instrument, Strategy badge, Side, Status, Entry, Stop, Target, Current/Δ, R:R, Confidence. Click-to-expand rows show strategy rationale (entry condition, confirmation checks) and a CSS range visual (entry→stop→target as colored zones, live-price marker). Regime banner at top with ambient pulse-speed dot whose animation speed encodes VIX regime (PANIC→fast, NORMAL→slow). Pill filters (Strategy / Side / Instrument Type) for sorting. Always-visible "advisory only" disclaimer. Loading skeleton, empty state, and stale-data indicators.
 
 Shared `common/PriceCell` (color, sign, PRE/POST badge, stale dimming) used in both tables. A few
-keyboard shortcuts for a dense terminal app, added in Phase E: `N` opens Add Holding, `R` refreshes
-now, `Escape` closes whichever modal is open (ignored while typing in a field, a modal is already
-open, or a modifier key is held, so OS/browser shortcuts stay intact).
+keyboard shortcuts for a dense terminal app: `N` opens Add Holding, `R` refreshes now, `Escape` closes whichever modal is open (ignored while typing in a field, a modal is already open, or a modifier key is held, so OS/browser shortcuts stay intact), `C` toggles between DASHBOARD and CALLS views.
 
 ## Packaging (Phase E)
 

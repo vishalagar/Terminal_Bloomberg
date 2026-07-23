@@ -1,6 +1,6 @@
 {
   "name": "terminal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Personal Bloomberg-Terminal-styled stock desktop app",
   "author": "Vishal",
   "private": true,
@@ -17,7 +17,8 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "postinstall": "electron-builder install-app-deps",
     "dist:win": "electron-vite build && electron-builder --win",
-    "dist:mac": "electron-vite build && electron-builder --mac"
+    "dist:mac": "electron-vite build && electron-builder --mac",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\""
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.1",
@@ -37,6 +38,7 @@
     "electron": "^31.0.2",
     "electron-builder": "^24.13.3",
     "electron-vite": "^2.3.0",
+    "prettier": "^3.9.6",
     "typescript": "^5.5.2",
     "vite": "^5.3.1"
   }

@@ -46,10 +46,7 @@ export default defineConfig({
         name: 'relax-csp-for-dev',
         apply: 'serve',
         transformIndexHtml(html) {
-          return html.replace(
-            "script-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-          )
+          return html.replace("script-src 'self'", "script-src 'self' 'unsafe-inline' 'unsafe-eval'")
         }
       }
     ]

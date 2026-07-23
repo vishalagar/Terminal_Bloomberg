@@ -48,7 +48,11 @@ export function PriceCell({ price, changePercent, currency, marketPhase, stale }
       )}
       {marketPhase === 'PRE' && <span className={`${styles.badge} ${styles.badgePre}`}>PRE</span>}
       {marketPhase === 'POST' && <span className={`${styles.badge} ${styles.badgePost}`}>POST</span>}
-      {stale && <span className={styles.staleDot} title="Showing last known price">&#9679;</span>}
+      {stale && (
+        <span className={styles.staleDot} title="Showing last known price">
+          &#9679;
+        </span>
+      )}
     </span>
   )
 }

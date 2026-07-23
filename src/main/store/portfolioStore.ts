@@ -36,11 +36,10 @@ function yahooSymbolFor(symbol: string, exchange: Exchange): string {
 }
 
 /** Requires quantity + at least one of avgBuyPrice/amountInvested; derives whichever is missing. */
-function validateAndDerive(input: {
-  quantity: number
-  avgBuyPrice?: number
-  amountInvested?: number
-}): { avgBuyPrice: number; amountInvested: number } {
+function validateAndDerive(input: { quantity: number; avgBuyPrice?: number; amountInvested?: number }): {
+  avgBuyPrice: number
+  amountInvested: number
+} {
   if (!Number.isFinite(input.quantity) || input.quantity <= 0) {
     throw new Error('Holding requires a positive quantity')
   }
@@ -95,8 +94,7 @@ export function edit(id: string, patch: EditHoldingPatch): Holding {
   // If the patch specifies one of avgBuyPrice/amountInvested, let it override
   // (and re-derive the other) rather than mixing an old value with a new one.
   const avgBuyPrice = patch.avgBuyPrice ?? (patch.amountInvested !== undefined ? undefined : existing.avgBuyPrice)
-  const amountInvested =
-    patch.amountInvested ?? (patch.avgBuyPrice !== undefined ? undefined : existing.amountInvested)
+  const amountInvested = patch.amountInvested ?? (patch.avgBuyPrice !== undefined ? undefined : existing.amountInvested)
   const derived = validateAndDerive({ quantity, avgBuyPrice, amountInvested })
   const updated: Holding = {
     ...existing,

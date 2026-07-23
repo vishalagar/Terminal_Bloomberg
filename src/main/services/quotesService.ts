@@ -126,8 +126,7 @@ async function fetchChartQuote(yahooSymbol: string): Promise<Quote> {
     change,
     changePercent,
     currency: (meta.currency === 'USD' || meta.currency === 'INR' ? meta.currency : currencyFor(exchange)) as
-      | 'USD'
-      | 'INR',
+      'USD' | 'INR',
     marketPhase: 'CLOSED', // overwritten by the scheduler from marketHours before caching
     timestamp: Date.now(),
     stale: false,

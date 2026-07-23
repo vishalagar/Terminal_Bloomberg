@@ -18,10 +18,21 @@ function directionClass(changePercent: number): string {
   return changePercent > 0 ? styles.up : styles.down
 }
 
-function TapeItem({ quote, onOpenDetail }: { quote: Quote; onOpenDetail?: (yahooSymbol: string) => void }): JSX.Element {
+function TapeItem({
+  quote,
+  onOpenDetail
+}: {
+  quote: Quote
+  onOpenDetail?: (yahooSymbol: string) => void
+}): JSX.Element {
   const sign = quote.changePercent > 0 ? '+' : ''
   return (
-    <button type="button" className={styles.item} onClick={() => onOpenDetail?.(quote.yahooSymbol)} title={`Open ${quote.symbol} detail`}>
+    <button
+      type="button"
+      className={styles.item}
+      onClick={() => onOpenDetail?.(quote.yahooSymbol)}
+      title={`Open ${quote.symbol} detail`}
+    >
       <span className={styles.symbol}>{quote.symbol}</span>
       <span className={directionClass(quote.changePercent)}>
         {quote.price.toFixed(2)} {sign}

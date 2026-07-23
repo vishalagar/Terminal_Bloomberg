@@ -14,11 +14,11 @@
 
 :root {
   /* Surfaces — layered, cool neutral dark (not olive) */
-  --bg-void: #0a0c10;      /* page background */
-  --bg-panel: #10131a;     /* panel/header chrome */
-  --bg-raised: #171b24;    /* row hover, raised chips */
-  --bg-inset: #0c0e14;     /* recessed wells: inputs, chart canvas */
-  --bg-elevated: #1b2029;  /* NEW — modals, dropdowns, popovers (needs shadow) */
+  --bg-void: #0a0c10; /* page background */
+  --bg-panel: #10131a; /* panel/header chrome */
+  --bg-raised: #171b24; /* row hover, raised chips */
+  --bg-inset: #0c0e14; /* recessed wells: inputs, chart canvas */
+  --bg-elevated: #1b2029; /* NEW — modals, dropdowns, popovers (needs shadow) */
 
   /* Structure */
   --line: #232735;
@@ -26,9 +26,9 @@
 
   /* Accent — ONE confident hue, all interactive/brand states */
   --accent: #3d8bff;
-  --accent-dim: #163258;                     /* deep tint: borders, dim fills */
-  --accent-soft: rgba(61, 139, 255, 0.12);   /* tinted backgrounds */
-  --text-on-accent: #04101c;                 /* NEW — text on solid accent fills */
+  --accent-dim: #163258; /* deep tint: borders, dim fills */
+  --accent-soft: rgba(61, 139, 255, 0.12); /* tinted backgrounds */
+  --text-on-accent: #04101c; /* NEW — text on solid accent fills */
 
   /* Warning — narrow, caution/off-hours only (was "amber" as a brand hue) */
   --warning: #e8a33d;
@@ -76,9 +76,9 @@
   --space-7: 32px;
 
   /* Radii — soft, layered by size of the thing being rounded */
-  --radius-sm: 6px;    /* NEW — badges, pills, chips, small buttons, tabs, inputs */
-  --radius: 10px;      /* cards, panels, chart canvas, dropdowns */
-  --radius-lg: 16px;   /* NEW — modal panel, top-level cards */
+  --radius-sm: 6px; /* NEW — badges, pills, chips, small buttons, tabs, inputs */
+  --radius: 10px; /* cards, panels, chart canvas, dropdowns */
+  --radius-lg: 16px; /* NEW — modal panel, top-level cards */
   --radius-pill: 999px; /* NEW — scrollbar thumb, fully-round switches */
 
   /* NEW — elevation, since sharp CRT panels had none */

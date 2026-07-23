@@ -12,9 +12,22 @@ Built for a single user who wants terminal-grade information density at a glance
 - **Watchlist** for symbols you track but don't own.
 - **Symbol search / autocomplete** — find a stock by ticker *or* company name; the dropdown shows name + exchange so you don't have to guess the exact symbol.
 - **Stock detail panel** — click any symbol (portfolio, watchlist, or ticker tape) for a price-history chart (1D/1M/6M), day/52-week ranges, volume, market cap, P/E, EPS, quarterly-earnings bars, and next-earnings / dividend dates.
+- **Trade Calls (advisory F&O signals)** — a CALLS view with advisory trade signals for Indian F&O instruments (NIFTY, BANKNIFTY, and popular single stocks) using three algorithmic strategies (ORB daily proxy, RSI(2) dips, EMA-Trend follow). Each call shows entry price, stop, target, confidence, and live current price. **Advisory only** — no orders placed.
 - **Auto-launch at login** on Windows and macOS, minimizes to the system tray instead of quitting.
 - **Modern dark dashboard UI** — the "Clean Desk" look: cool neutral layered surfaces, floating rounded cards, a single azure accent, tabular monospace numerals, and a scrolling ticker tape. Serious and dense, not a generic template.
 - Stale-data indicators, keyboard shortcuts (`N` add holding, `R` refresh now, `Esc` close modal), and empty states.
+
+## Trade Calls (Advisory Signals)
+
+The CALLS view (keyboard shortcut `C`, or tab in the MarketStatusBar) shows advisory algorithmic trade signals for Indian F&O instruments (NIFTY, BANKNIFTY, and ~32 popular single stocks). Three strategies run on daily Yahoo data:
+
+- **ORB-Daily** — Opening-Range Breakout daily proxy for indices, using the prior-day range and a 10-day volume filter.
+- **RSI2-Dip** — Long-only mean-reversion signals on individual stocks, triggered when RSI(2) < 10 with price above the 200-day moving average.
+- **EMA-Trend** — Two-sided trend-follow for both indices and stocks, combining an EMA20/50 cross with ADX confirmation (≥22).
+
+Each signal displays the entry price (the daily close when the condition was met), a frozen stop and profit target, live current price from the quotes pipeline, a confidence score (HIGH / MED / LOW), and status (WATCH / ACTIVE / TRIGGERED).
+
+**Disclaimer:** Trade Calls are generated algorithmically for **educational and informational purposes only**. This is not financial advice, and the app places no orders. Past performance does not guarantee future results.
 
 ## Getting started
 
@@ -46,7 +59,7 @@ Tickers use Yahoo Finance's convention: US symbols are bare (`AAPL`), NSE listin
 
 ## Tech stack
 
-Electron, React 18 + TypeScript, Vite (`electron-vite`), Zustand for state, `electron-store` for local persistence (no database, no server, no telemetry). All network requests (Yahoo Finance quote data, RSS news) happen in the main process only.
+Electron, React 18 + TypeScript, Vite (`electron-vite`), Zustand for state, `electron-store` for local persistence (no database, no server, no telemetry). Code formatted via Prettier (`npm run format`). All network requests (Yahoo Finance quote data, RSS news) happen in the main process only.
 
 ## Project docs
 

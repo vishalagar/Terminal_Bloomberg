@@ -1,6 +1,7 @@
 import { ipcMain, shell } from 'electron'
 import type {
   AddHoldingInput,
+  CallsUpdatePayload,
   DetailRange,
   EditHoldingPatch,
   Exchange,
@@ -13,6 +14,7 @@ import type {
 import { getMainWindow } from './window'
 import { schedulerEvents, refreshNow, subscribeSymbols, getSymbols, DEFAULT_SYMBOLS } from './services/scheduler'
 import { getMarketSessions } from './services/marketHours'
+import { callsEvents, getCurrentCalls, refreshCalls } from './services/callsService'
 import * as cache from './services/cache'
 import * as portfolioStore from './store/portfolioStore'
 import { searchSymbols } from './services/symbolsService'
@@ -88,6 +90,11 @@ export function registerIpc(): void {
     broadcast('market:update', sessions)
   })
 
+  // Trade calls (advisory F&O signals) — own service/emitter, same push pattern.
+  callsEvents.on('calls', (payload: CallsUpdatePayload) => {
+    broadcast('calls:update', payload)
+  })
+
   ipcMain.handle('quotes:refreshNow', async () => {
     await refreshNow()
     return { quotes: cache.getQuotes(), news: cache.getNews() }
@@ -109,6 +116,14 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('market:current', () => getMarketSessions() satisfies MarketUpdatePayload)
+
+  // Trade-calls pull + manual refresh (force re-pulls daily history).
+  ipcMain.handle('calls:current', () => getCurrentCalls())
+
+  ipcMain.handle('calls:refreshNow', async () => {
+    await refreshCalls(true)
+    return getCurrentCalls()
+  })
 
   ipcMain.handle('portfolio:list', () => portfolioStore.computePortfolio(cache.getQuotes()))
 

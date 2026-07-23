@@ -47,7 +47,9 @@
   height: 14px;
   border-radius: 50%;
   background: var(--text-tertiary);
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
 }
 .toggleOn {
   border-color: var(--accent-dim);

@@ -1,10 +1,4 @@
-import type {
-  DetailRange,
-  EarningsQuarter,
-  StockDetail,
-  StockFundamentals,
-  StockStats
-} from '@shared/types'
+import type { DetailRange, EarningsQuarter, StockDetail, StockFundamentals, StockStats } from '@shared/types'
 import { exchangeFor, symbolFor, getCrumb } from './quotesService'
 
 /**
@@ -33,7 +27,10 @@ async function fetchJson(url: string, headers: Record<string, string>, timeoutMs
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/json', ...headers }, signal: controller.signal })
+    const res = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT, Accept: 'application/json', ...headers },
+      signal: controller.signal
+    })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } finally {
@@ -67,7 +64,14 @@ async function fetchChart(yahooSymbol: string, range: DetailRange): Promise<Char
   const { range: r, interval } = RANGE_MAP[range]
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?interval=${interval}&range=${r}`
   const json = (await fetchJson(url, {}, 8000)) as {
-    chart?: { result?: Array<{ meta?: Record<string, unknown>; timestamp?: number[]; indicators?: { quote?: Array<{ close?: Array<number | null> }> } }>; error?: { description?: string } }
+    chart?: {
+      result?: Array<{
+        meta?: Record<string, unknown>
+        timestamp?: number[]
+        indicators?: { quote?: Array<{ close?: Array<number | null> }> }
+      }>
+      error?: { description?: string }
+    }
   }
   const result = json?.chart?.result?.[0]
   if (!result) throw new Error(json?.chart?.error?.description ?? `no chart data for ${yahooSymbol}`)
@@ -82,9 +86,16 @@ async function fetchChart(yahooSymbol: string, range: DetailRange): Promise<Char
   }
 
   const exchange = exchangeFor(yahooSymbol)
-  const currency = (meta.currency === 'USD' || meta.currency === 'INR' ? meta.currency : exchange === 'US' ? 'USD' : 'INR') as 'USD' | 'INR'
-  const price = typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : points.at(-1)?.price ?? null
-  const prevClose = typeof meta.chartPreviousClose === 'number' ? meta.chartPreviousClose : typeof meta.previousClose === 'number' ? meta.previousClose : null
+  const currency = (
+    meta.currency === 'USD' || meta.currency === 'INR' ? meta.currency : exchange === 'US' ? 'USD' : 'INR'
+  ) as 'USD' | 'INR'
+  const price = typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : (points.at(-1)?.price ?? null)
+  const prevClose =
+    typeof meta.chartPreviousClose === 'number'
+      ? meta.chartPreviousClose
+      : typeof meta.previousClose === 'number'
+        ? meta.previousClose
+        : null
   const change = price != null && prevClose != null ? price - prevClose : null
   const changePercent = change != null && prevClose ? (change / prevClose) * 100 : null
 
@@ -124,8 +135,8 @@ async function tryFetchFundamentals(yahooSymbol: string): Promise<StockFundament
     const cal = res.calendarEvents ?? {}
     const earn = res.earnings ?? {}
 
-    const epsQ = ((earn.earningsChart as { quarterly?: Array<Record<string, unknown>> })?.quarterly ?? [])
-    const revQ = ((earn.financialsChart as { quarterly?: Array<Record<string, unknown>> })?.quarterly ?? [])
+    const epsQ = (earn.earningsChart as { quarterly?: Array<Record<string, unknown>> })?.quarterly ?? []
+    const revQ = (earn.financialsChart as { quarterly?: Array<Record<string, unknown>> })?.quarterly ?? []
     const revByLabel = new Map<string, number | null>()
     for (const q of revQ) revByLabel.set(String(q.date), raw(q.revenue))
     const earnings: EarningsQuarter[] = epsQ.map((q) => {
@@ -153,7 +164,10 @@ async function tryFetchFundamentals(yahooSymbol: string): Promise<StockFundament
 
 export async function fetchStockDetail(yahooSymbol: string, range: DetailRange): Promise<StockDetail> {
   const exchange = exchangeFor(yahooSymbol)
-  const base: Omit<StockDetail, 'points' | 'stats' | 'name' | 'currency' | 'price' | 'change' | 'changePercent' | 'fundamentals' | 'error'> = {
+  const base: Omit<
+    StockDetail,
+    'points' | 'stats' | 'name' | 'currency' | 'price' | 'change' | 'changePercent' | 'fundamentals' | 'error'
+  > = {
     symbol: symbolFor(yahooSymbol),
     yahooSymbol,
     exchange,
@@ -172,7 +186,14 @@ export async function fetchStockDetail(yahooSymbol: string, range: DetailRange):
       change: null,
       changePercent: null,
       points: [],
-      stats: { dayHigh: null, dayLow: null, fiftyTwoWeekHigh: null, fiftyTwoWeekLow: null, previousClose: null, volume: null },
+      stats: {
+        dayHigh: null,
+        dayLow: null,
+        fiftyTwoWeekHigh: null,
+        fiftyTwoWeekLow: null,
+        previousClose: null,
+        volume: null
+      },
       fundamentals: null,
       error: err instanceof Error ? err.message : String(err)
     }

@@ -100,3 +100,35 @@
 .iconButton:disabled {
   opacity: 0.5;
 }
+
+.navDivider {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+}
+
+.navTab {
+  padding: 4px 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+}
+.navTab:hover {
+  color: var(--text-primary);
+}
+.navTabActive,
+.navTabActive:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

@@ -207,6 +207,78 @@ export interface StockFundamentals {
   earnings: EarningsQuarter[]
 }
 
+// ---------------------------------------------------------------------------
+// Trade Calls (`calls:update`) — algorithmically-generated advisory signals for
+// Indian F&O instruments (indices + popular F&O stocks). Computed in the main
+// process from daily Yahoo OHLCV candles by three strategies (ORB-Daily proxy,
+// RSI2-Dip, EMA-Trend), gated by a shared regime engine. ADVISORY ONLY — the
+// app never places orders. See `src/main/calls/*`.
+// ---------------------------------------------------------------------------
+
+export type CallStrategy = 'ORB' | 'RSI2' | 'EMA_TREND'
+export type CallSide = 'LONG' | 'SHORT'
+/** WATCH = near-trigger; ACTIVE = daily entry condition met (S2/S3); TRIGGERED = breakout fired (S1). */
+export type CallStatus = 'WATCH' | 'ACTIVE' | 'TRIGGERED'
+export type CallConfidence = 'HIGH' | 'MED' | 'LOW'
+export type VixRegime = 'LOW' | 'NORMAL' | 'HIGH' | 'PANIC'
+export type TrendRegime = 'TRENDING' | 'RANGING'
+
+/** Shared market-regime snapshot, computed once per refresh and attached to every call. */
+export interface RegimeContext {
+  vixRegime: VixRegime
+  /** India VIX previous completed close driving `vixRegime`; null if VIX data was unavailable. */
+  vixValue: number | null
+  trendRegime: TrendRegime
+  /** NIFTY ADX(14) driving `trendRegime`; null if unavailable. */
+  niftyAdx: number | null
+  /** Always NEUTRAL in v1 — no FII/DII data source. */
+  fiiBias: 'NEUTRAL'
+  /** Whether NIFTY closed above its 200-DMA (bullish backdrop); null if unavailable. */
+  niftyAboveSma200: boolean | null
+  /** Human-readable notes on which strategies are currently gated OFF, empty when none. */
+  gatedOff: string[]
+}
+
+/** A single advisory trade call. */
+export interface TradeCall {
+  id: string
+  symbol: string
+  displayName: string
+  yahooSymbol: string
+  instrumentType: 'INDEX' | 'STOCK'
+  strategy: CallStrategy
+  side: CallSide
+  status: CallStatus
+  /** Frozen signal price = the daily close of the session that satisfied the entry condition. */
+  entry: number
+  stopLoss: number
+  target1: number
+  target2: number | null
+  /** |target − entry| / |entry − stop|, to one decimal. */
+  riskRewardRatio: number
+  /** Live/last price; null if unavailable this cycle. */
+  currentPrice: number | null
+  rationale: string
+  /** True only for S1 (the ORB daily proxy). */
+  isProxy: boolean
+  confidence: CallConfidence
+  /** Raw 0–10 score behind the label, surfaced on hover. */
+  confidenceScore: number
+  /** Epoch ms of when this call version was computed. */
+  generatedAt: number
+}
+
+/** IPC push payload for the `calls:update` channel, and the return shape of `calls:current`. */
+export interface CallsUpdatePayload {
+  calls: TradeCall[]
+  regime: RegimeContext | null
+  /** Epoch ms of the last successful compute, null before the first one. */
+  computedAt: number | null
+  /** True when the underlying daily history is older than one completed session. */
+  stale: boolean
+  lastError: string | null
+}
+
 /** Return payload of `stock:detail`. */
 export interface StockDetail {
   symbol: string

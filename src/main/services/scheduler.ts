@@ -60,7 +60,11 @@ async function pollQuotes(): Promise<void> {
   if (started) {
     const phase = mostActivePhase(getMarketSessions())
     const delay =
-      phase === 'REGULAR' ? QUOTE_INTERVAL_REGULAR_MS : phase === 'CLOSED' ? QUOTE_INTERVAL_CLOSED_MS : QUOTE_INTERVAL_PREPOST_MS
+      phase === 'REGULAR'
+        ? QUOTE_INTERVAL_REGULAR_MS
+        : phase === 'CLOSED'
+          ? QUOTE_INTERVAL_CLOSED_MS
+          : QUOTE_INTERVAL_PREPOST_MS
     quoteTimer = setTimeout(() => void pollQuotes(), delay)
   }
 }
@@ -69,7 +73,10 @@ async function pollNews(): Promise<void> {
   try {
     const { items, errors } = await fetchNews()
     cache.updateNews(items)
-    console.log(`[scheduler] news: ${items.length} items`, items.slice(0, 2).map((n) => `${n.source}: ${n.title}`))
+    console.log(
+      `[scheduler] news: ${items.length} items`,
+      items.slice(0, 2).map((n) => `${n.source}: ${n.title}`)
+    )
     if (errors.length > 0) {
       console.warn('[scheduler] news errors:', errors.join('; '))
       schedulerEvents.emit('news:error', errors.join('; '))

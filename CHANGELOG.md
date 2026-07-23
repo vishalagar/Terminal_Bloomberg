@@ -4,8 +4,31 @@ Everything shipped in **Terminal**, newest first. This is the human-readable
 summary; `PROGRESS.md` has the detailed build/verification log and
 `ARCHITECTURE.md` the system design.
 
-Versioning is informal (personal project, still `0.1.0`). Dates are the day
-the work landed.
+Versioning is informal (personal project). Dates are the day the work landed.
+
+---
+
+## [0.2.0] - 2026-07-23
+
+### Added
+- **Trade Calls (advisory F&O signals)** — algorithmic advisory trade signals
+  for Indian F&O instruments (NIFTY, BANKNIFTY, ~32 single stocks). Three
+  strategies run on daily Yahoo data: ORB-Daily (indices, daily-range proxy
+  with 10-day volume filter), RSI2-Dip (stocks, long-only mean-reversion when
+  RSI < 10), and EMA-Trend (two-sided, combining EMA cross + ADX confirmation).
+  Shared regime engine gates strategy execution (VIX/ADX-based with hysteresis).
+  Each call displays entry (session close), frozen stop/target, live current
+  price, confidence (HIGH/MED/LOW), and status (WATCH/ACTIVE/TRIGGERED).
+  Top-level CALLS view with 10-column dense table, click-to-expand rationale,
+  regime banner (ambient pulse-speed dot encodes VIX), pill filters, and
+  "advisory only" disclaimer. Keyboard shortcut `C` to toggle DASHBOARD/CALLS.
+  Persistence: hysteresis state survives restart via `electron-store`. Poll
+  cadence: 5min during market hours, 30min when closed.
+
+### Changed
+- **Code formatting** — Added Prettier configuration (`.prettierrc.json`: single quotes,
+  no semicolons, trailing-comma none, print width 120). Added `npm run format` script
+  and `.prettierignore`. Prettier installed as devDependency for consistent code style.
 
 ---
 

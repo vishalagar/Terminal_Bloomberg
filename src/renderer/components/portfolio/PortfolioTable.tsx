@@ -122,44 +122,53 @@ export function PortfolioTable({ onAdd, onEdit, onOpenDetail }: PortfolioTablePr
               {sorted.map((h) => {
                 const quote = quoteBySymbol.get(h.yahooSymbol)
                 return (
-                <tr key={h.id}>
-                  <td>
-                    <button type="button" className={styles.symbolCell} onClick={() => onOpenDetail(h.yahooSymbol)} title={`Open ${h.symbol} detail`}>
-                      <span className={styles.symbol}>{h.symbol}</span>
-                      <span className={styles.exchange}>{h.exchange}</span>
-                    </button>
-                  </td>
-                  <td>{h.quantity}</td>
-                  <td>{h.avgBuyPrice?.toFixed(2) ?? '—'}</td>
-                  <td>
-                    <PriceCell
-                      price={h.currentPrice}
-                      changePercent={quote?.changePercent ?? null}
-                      currency={h.currency}
-                      marketPhase={quote?.marketPhase}
-                      stale={h.stale}
-                    />
-                  </td>
-                  <td className={directionClass(h.dayChange)}>{fmtMoney(h.dayChange, h.currency)}</td>
-                  <td>{h.positionValue != null ? `${h.currency === 'USD' ? '$' : '₹'}${h.positionValue.toFixed(2)}` : '—'}</td>
-                  <td className={directionClass(h.unrealizedPnL)}>
-                    {fmtMoney(h.unrealizedPnL, h.currency)}
-                    {h.pnlPercent != null && ` (${h.pnlPercent >= 0 ? '+' : ''}${h.pnlPercent.toFixed(1)}%)`}
-                  </td>
-                  <td>
-                    <span className={styles.rowActions}>
-                      <button className={styles.rowButton} onClick={() => onEdit(h)}>
-                        EDIT
-                      </button>
+                  <tr key={h.id}>
+                    <td>
                       <button
-                        className={`${styles.rowButton} ${styles.rowButtonDanger}`}
-                        onClick={() => void handleRemove(h.id, h.symbol)}
+                        type="button"
+                        className={styles.symbolCell}
+                        onClick={() => onOpenDetail(h.yahooSymbol)}
+                        title={`Open ${h.symbol} detail`}
                       >
-                        REMOVE
+                        <span className={styles.symbol}>{h.symbol}</span>
+                        <span className={styles.exchange}>{h.exchange}</span>
                       </button>
-                    </span>
-                  </td>
-                </tr>
+                    </td>
+                    <td>{h.quantity}</td>
+                    <td>{h.avgBuyPrice?.toFixed(2) ?? '—'}</td>
+                    <td>
+                      <PriceCell
+                        price={h.currentPrice}
+                        changePercent={quote?.changePercent ?? null}
+                        currency={h.currency}
+                        marketPhase={quote?.marketPhase}
+                        stale={h.stale}
+                      />
+                    </td>
+                    <td className={directionClass(h.dayChange)}>{fmtMoney(h.dayChange, h.currency)}</td>
+                    <td>
+                      {h.positionValue != null
+                        ? `${h.currency === 'USD' ? '$' : '₹'}${h.positionValue.toFixed(2)}`
+                        : '—'}
+                    </td>
+                    <td className={directionClass(h.unrealizedPnL)}>
+                      {fmtMoney(h.unrealizedPnL, h.currency)}
+                      {h.pnlPercent != null && ` (${h.pnlPercent >= 0 ? '+' : ''}${h.pnlPercent.toFixed(1)}%)`}
+                    </td>
+                    <td>
+                      <span className={styles.rowActions}>
+                        <button className={styles.rowButton} onClick={() => onEdit(h)}>
+                          EDIT
+                        </button>
+                        <button
+                          className={`${styles.rowButton} ${styles.rowButtonDanger}`}
+                          onClick={() => void handleRemove(h.id, h.symbol)}
+                        >
+                          REMOVE
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
                 )
               })}
             </tbody>

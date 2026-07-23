@@ -85,7 +85,12 @@ export function WatchlistTable({ onOpenDetail }: { onOpenDetail: (yahooSymbol: s
                 return (
                   <tr key={w.yahooSymbol}>
                     <td>
-                      <button type="button" className={styles.symbolCell} onClick={() => onOpenDetail(w.yahooSymbol)} title={`Open ${w.symbol} detail`}>
+                      <button
+                        type="button"
+                        className={styles.symbolCell}
+                        onClick={() => onOpenDetail(w.yahooSymbol)}
+                        title={`Open ${w.symbol} detail`}
+                      >
                         <span className={styles.symbol}>{w.symbol}</span>
                         <span className={styles.exchange}>{w.exchange}</span>
                       </button>
