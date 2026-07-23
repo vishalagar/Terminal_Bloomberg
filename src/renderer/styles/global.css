@@ -38,7 +38,7 @@ button:disabled {
 }
 
 a {
-  color: var(--cyan);
+  color: var(--accent);
 }
 
 /* Keyboard focus only — never on mouse click. */
@@ -46,11 +46,11 @@ a {
   outline: none;
 }
 :focus-visible {
-  outline: 1px solid var(--cyan);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
-/* Thin olive-toned scrollbars instead of default chrome-gray. */
+/* Thin cool-toned scrollbars instead of default chrome-gray. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--line-bright) var(--bg-panel);
@@ -64,7 +64,7 @@ a {
 }
 *::-webkit-scrollbar-thumb {
   background: var(--line-bright);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
 }
 
 @keyframes marquee {

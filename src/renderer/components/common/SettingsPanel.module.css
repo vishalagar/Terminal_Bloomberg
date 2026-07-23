@@ -50,12 +50,12 @@
   transition: transform 0.15s ease, background 0.15s ease;
 }
 .toggleOn {
-  border-color: var(--amber-dim);
-  background: var(--amber-glow);
+  border-color: var(--accent-dim);
+  background: var(--accent-soft);
 }
 .toggleOn::after {
   transform: translateX(16px);
-  background: var(--amber);
+  background: var(--accent);
 }
 
 .select {

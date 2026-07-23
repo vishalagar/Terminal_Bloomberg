@@ -1,5 +1,5 @@
 .strip {
-  height: 26px;
+  height: 28px;
   background: var(--bg-inset);
   border-bottom: 1px solid var(--line);
   overflow: hidden;
@@ -36,10 +36,10 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 0 18px;
-  height: 26px;
+  padding: 0 16px;
+  height: 28px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
   border: none;
   border-right: 1px solid var(--line);
@@ -51,7 +51,7 @@
   background: var(--bg-raised);
 }
 .item:hover .symbol {
-  color: var(--cyan);
+  color: var(--accent);
 }
 
 .symbol {

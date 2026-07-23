@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 0 16px;
-  height: 36px;
+  padding: 0 20px;
+  height: 44px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
@@ -14,9 +14,9 @@
 .wordmark {
   font-family: var(--font-display);
   font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--amber);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
   margin-right: 4px;
 }
 
@@ -35,8 +35,8 @@
 .phase {
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 1px 6px;
-  border-radius: var(--radius);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
 }
 
 .phaseRegular {
@@ -45,8 +45,8 @@
 }
 .phasePre,
 .phasePost {
-  color: var(--amber);
-  background: var(--amber-glow);
+  color: var(--warning);
+  background: var(--warning-soft);
 }
 .phaseClosed {
   color: var(--text-tertiary);
@@ -78,7 +78,7 @@
   box-shadow: 0 0 4px var(--up);
 }
 .dotStale {
-  background: var(--amber);
+  background: var(--warning);
   box-shadow: none;
   animation: none;
 }
@@ -87,7 +87,7 @@
   background: none;
   border: 1px solid var(--line);
   color: var(--text-secondary);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 4px 8px;
   font-family: var(--font-mono);
   font-size: 12px;

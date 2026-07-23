@@ -2,28 +2,34 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--bg-void);
 }
 
 .main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 1px;
-  background: var(--line);
+  grid-template-columns: 1fr 380px;
+  gap: 12px;
+  background: var(--bg-void);
+  padding: 0 12px 12px;
   overflow: hidden;
 }
 
 .left {
   display: grid;
   grid-template-rows: 1.3fr 1fr;
-  gap: 1px;
-  background: var(--line);
+  gap: 12px;
+  background: var(--bg-void);
   min-height: 0;
 }
 
 .panelSurface {
-  background: var(--bg-void);
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
   min-height: 0;
   display: flex;
   flex-direction: column;

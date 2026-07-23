@@ -16,14 +16,14 @@
   background: var(--bg-inset);
   border: 1px solid var(--line);
   color: var(--text-primary);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
   font-family: var(--font-mono);
   font-size: 12px;
   width: 100%;
 }
 .input:focus {
-  border-color: var(--cyan);
+  border-color: var(--accent);
 }
 .input:disabled {
   color: var(--text-tertiary);
@@ -90,9 +90,9 @@
 
 .optionExchange {
   flex-shrink: 0;
-  color: var(--cyan);
-  border: 1px solid var(--cyan-dim);
-  border-radius: var(--radius);
+  color: var(--accent);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
   padding: 1px 5px;
   font-size: 9px;
   letter-spacing: 0.05em;

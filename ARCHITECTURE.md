@@ -98,19 +98,24 @@ Holding { id, symbol, exchange: NSE|BSE|US, yahooSymbol,
 
 ## UI Screens
 
-Single dense dashboard, no routing, built in Phase D via the `frontend-design` skill. Direction: a real
-trading-desk instrument, not a generic dark dashboard — warm olive-black "phosphor CRT" surfaces
-(`--bg-void #0b0d09`), functional multi-hue color coding like Bloomberg/Eikon actually use (amber
-`#ffb400` for chrome/labels, cyan `#4dd8e0` for data accents/links/focus, green `#29d67c`/red `#ff4d4d`
-for direction) rather than one lazy neon accent, sharp 2px corners, and system fonts only (no bundled/CDN
-font files — the renderer's CSP is `default-src 'self'`, with `script-src 'self'` relaxed to also allow
+Single dense dashboard, no routing, built in Phase D via the `frontend-design` skill, then modernized
+2026-07-23 (the "Clean Desk" revamp — see `DESIGN_REVAMP.md` for the full token spec). Direction: a
+modern layered-dark fintech dashboard — cool neutral near-black surfaces (`--bg-void #0a0c10`) in soft
+elevation steps (10–16px rounded cards + shadow, not hairline-bordered flat panes), **one** confident
+azure accent (`--accent #3d8bff`) for every interactive/brand moment, with the old amber demoted to a
+narrow warning-gold (`--warning #e8a33d`) reserved for caution/off-hours (pre-market, stale data, the
+"you hold this" news tag). Green `#2ecc81`/red `#ff5252` keep direction coding. Section headers are plain
+bold neutral text (not color-shouted) so it reads as a refined SaaS dashboard, not a terminal emulator,
+while dense tables + tabular mono numerals keep it a serious tool. System fonts only (Segoe UI Variable
+for display/body, Cascadia Mono for numeric data — no bundled/CDN font files; the renderer's CSP is
+`default-src 'self'`, with `script-src 'self'` relaxed to also allow
 `'unsafe-inline' 'unsafe-eval'` **in dev only** via a `transformIndexHtml` plugin in `electron.vite.config.ts`,
 since Vite's dev server injects an inline React-Refresh/HMR script the strict policy would otherwise block —
-blanking the dev window; the packaged build keeps the strict policy): Bahnschrift for display/headers, Cascadia
-Mono/Code for the data grid, Segoe UI for body text. Signature element: `TickerTape`, a scrolling marquee
-of every tracked symbol — the one deliberately animated flourish, pauses on hover, respects
+blanking the dev window; the packaged build keeps the strict policy). Signature element: `TickerTape`, a
+scrolling marquee of every tracked symbol — the one deliberately animated flourish, pauses on hover, respects
 `prefers-reduced-motion`. Layout: `TickerTape` → `MarketStatusBar` → a 2-column grid (portfolio+watchlist
-stacked left, news right), CSS Grid `gap` colored as hairline dividers between panels.
+stacked left as floating cards, news right), real 12px spacing between cards (the original hairline-divider
+grid was replaced in the Clean Desk revamp).
 1. Market Status Bar — US + NSE/BSE session badges, ET/IST clocks, live/stale indicator, refresh + settings entry points.
 2. Portfolio Table — price, day change, value, P&L, sortable, per-currency (USD/INR) footer totals.
 3. Watchlist Table — same price cells, no P&L, own inline add-symbol form.

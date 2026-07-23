@@ -1,59 +1,127 @@
 /**
- * Design tokens — Phase D. Direction: a real trading-desk instrument, not a
- * generic dark dashboard. Background is a warm, olive-black "phosphor CRT"
- * void rather than neutral near-black; color-coding is functional and
- * multi-hue (amber for labels/chrome, cyan for data accents/links, green/red
- * for direction) the way Bloomberg/Eikon terminals actually work — not a
- * single neon accent. Sharp 2px corners throughout: an instrument panel,
- * not a rounded SaaS card.
+ * Design tokens — "Clean Desk". Direction: a modern, layered-dark fintech
+ * dashboard, not a CRT terminal. Cool neutral near-black surfaces (not
+ * olive), one confident accent (azure blue) for every interactive/brand
+ * moment, a narrow warning-gold reserved for caution/off-hours states, soft
+ * 10–16px corners, and real elevation via shadow instead of hairline grids.
  *
- * Fonts are system stacks only (no bundled/CDN font files) — the renderer's
- * CSP is `default-src 'self'` with no font-src exception, and this needs to
- * work offline. Bahnschrift (condensed grotesk, ships with Windows) gives
- * the display role real character; Cascadia Mono/Code (ships with modern
- * Windows Terminal/VS Code, and on this machine) gives the data grid a
- * crisp, distinctive monospace. Both degrade gracefully on other platforms.
+ * Fonts are system stacks only (CSP: default-src 'self', no font-src
+ * exception, must work offline). Segoe UI Variable carries both display and
+ * body roles — dropping Bahnschrift's condensed-industrial flavor is most of
+ * what makes this read "modern SaaS" instead of "gauge cluster". Cascadia
+ * Mono/Code remains strictly for numeric/tabular data.
  */
 
 :root {
-  /* Surfaces */
-  --bg-void: #0b0d09;
-  --bg-panel: #12140d;
-  --bg-raised: #1a1d14;
-  --bg-inset: #0e0f0a;
+  /* Surfaces — layered, cool neutral dark (not olive) */
+  --bg-void: #0a0c10;      /* page background */
+  --bg-panel: #10131a;     /* panel/header chrome */
+  --bg-raised: #171b24;    /* row hover, raised chips */
+  --bg-inset: #0c0e14;     /* recessed wells: inputs, chart canvas */
+  --bg-elevated: #1b2029;  /* NEW — modals, dropdowns, popovers (needs shadow) */
 
   /* Structure */
-  --line: #2b2f22;
-  --line-bright: #3d4230;
+  --line: #232735;
+  --line-bright: #333a4c;
 
-  /* Amber — chrome, labels, headers, primary brand color */
-  --amber: #ffb400;
-  --amber-dim: #8a6212;
-  --amber-glow: rgba(255, 180, 0, 0.12);
+  /* Accent — ONE confident hue, all interactive/brand states */
+  --accent: #3d8bff;
+  --accent-dim: #163258;                     /* deep tint: borders, dim fills */
+  --accent-soft: rgba(61, 139, 255, 0.12);   /* tinted backgrounds */
+  --text-on-accent: #04101c;                 /* NEW — text on solid accent fills */
 
-  /* Cyan — data accents, links, focus ring, POST badge */
-  --cyan: #4dd8e0;
-  --cyan-dim: #1f5459;
+  /* Warning — narrow, caution/off-hours only (was "amber" as a brand hue) */
+  --warning: #e8a33d;
+  --warning-dim: #4a3418;
+  --warning-soft: rgba(232, 163, 61, 0.12);
+  --warning-soft-strong: rgba(232, 163, 61, 0.18); /* NEW — hover state of the above */
 
-  /* Direction coding */
-  --up: #29d67c;
-  --up-dim: #123d27;
-  --down: #ff4d4d;
-  --down-dim: #401414;
-  --flat: #9a9d8a;
+  /* Direction coding — kept strong, slightly cooled to sit on the new neutral bg */
+  --up: #2ecc81;
+  --up-dim: #12341f;
+  --down: #ff5252;
+  --down-dim: #3a1518;
+  --flat: #8b93a7;
 
   /* Text */
-  --text-primary: #eae7da;
-  --text-secondary: #9a9d8a;
-  --text-tertiary: #5b5f4a;
+  --text-primary: #edeff4;
+  --text-secondary: #97a0b3;
+  --text-tertiary: #5b6274;
 
-  --stale-overlay: rgba(10, 11, 8, 0.55);
-  --danger: #ff4d4d;
+  --stale-overlay: rgba(8, 10, 14, 0.6);
+  --danger: #ff5252; /* = --down */
 
-  /* Type roles */
-  --font-display: 'Bahnschrift', 'Arial Narrow', 'Segoe UI', sans-serif;
-  --font-body: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Cascadia Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Consolas, 'Roboto Mono', monospace;
+  /* Type roles — Segoe UI Variable end to end; Cascadia Mono for data only */
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI Semibold', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', ui-monospace, Consolas, 'Roboto Mono', monospace;
 
-  --radius: 2px;
+  /* NEW — type scale (use for anything touched; don't chase every existing hardcoded size) */
+  --text-2xs: 9px;
+  --text-xs: 10px;
+  --text-sm: 11px;
+  --text-base: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+
+  /* NEW — spacing scale */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  /* Radii — soft, layered by size of the thing being rounded */
+  --radius-sm: 6px;    /* NEW — badges, pills, chips, small buttons, tabs, inputs */
+  --radius: 10px;      /* cards, panels, chart canvas, dropdowns */
+  --radius-lg: 16px;   /* NEW — modal panel, top-level cards */
+  --radius-pill: 999px; /* NEW — scrollbar thumb, fully-round switches */
+
+  /* NEW — elevation, since sharp CRT panels had none */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+  --shadow-focus: 0 0 0 3px var(--accent-soft); /* optional glow-style focus, see §3 */
+}
+
+:root[data-theme='light'] {
+  --bg-void: #f4f6f9;
+  --bg-panel: #ffffff;
+  --bg-raised: #eef1f6;
+  --bg-inset: #f7f9fc;
+  --bg-elevated: #ffffff;
+
+  --line: #e1e5ec;
+  --line-bright: #c7cdd9;
+
+  --accent: #2563eb;
+  --accent-dim: #d6e4ff;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --text-on-accent: #ffffff;
+
+  --warning: #b4740f;
+  --warning-dim: #fbebd2;
+  --warning-soft: rgba(180, 116, 15, 0.12);
+  --warning-soft-strong: rgba(180, 116, 15, 0.18);
+
+  --up: #16a34a;
+  --up-dim: #e3f6ea;
+  --down: #e11d48;
+  --down-dim: #fce4e8;
+  --flat: #6b7386;
+
+  --text-primary: #131722;
+  --text-secondary: #565f73;
+  --text-tertiary: #8a93a6;
+
+  --stale-overlay: rgba(255, 255, 255, 0.6);
+  --danger: #e11d48;
+
+  --shadow-sm: 0 1px 2px rgba(20, 24, 32, 0.08);
+  --shadow-md: 0 6px 20px rgba(20, 24, 32, 0.1);
+  --shadow-lg: 0 16px 48px rgba(20, 24, 32, 0.14);
 }

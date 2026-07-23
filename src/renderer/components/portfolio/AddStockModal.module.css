@@ -29,14 +29,14 @@
   background: var(--bg-inset);
   border: 1px solid var(--line);
   color: var(--text-primary);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 6px 8px;
   font-family: var(--font-mono);
   font-size: 12px;
 }
 .input:focus,
 .select:focus {
-  border-color: var(--cyan);
+  border-color: var(--accent);
 }
 .input:disabled,
 .select:disabled {
@@ -54,16 +54,16 @@
   background: var(--bg-inset);
   border: 1px solid var(--line);
   color: var(--text-tertiary);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 5px;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.04em;
 }
 .modeButtonActive {
-  color: var(--amber);
-  border-color: var(--amber-dim);
-  background: var(--amber-glow);
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-soft);
 }
 
 .error {
@@ -83,10 +83,10 @@
 }
 
 .submitButton {
-  background: var(--amber-glow);
-  border: 1px solid var(--amber-dim);
-  color: var(--amber);
-  border-radius: var(--radius);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--text-on-accent);
+  border-radius: var(--radius-sm);
   padding: 6px 14px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -94,7 +94,7 @@
   letter-spacing: 0.04em;
 }
 .submitButton:hover {
-  border-color: var(--amber);
+  filter: brightness(1.1);
 }
 .submitButton:disabled {
   opacity: 0.5;
@@ -104,7 +104,7 @@
   background: none;
   border: 1px solid var(--line);
   color: var(--text-secondary);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 6px 14px;
   font-family: var(--font-mono);
   font-size: 12px;

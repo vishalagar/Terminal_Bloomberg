@@ -19,7 +19,7 @@
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--amber);
+  color: var(--text-primary);
 }
 
 .tabs {
@@ -32,7 +32,7 @@
   background: none;
   border: 1px solid var(--line);
   color: var(--text-tertiary);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: 3px 9px;
   font-family: var(--font-mono);
   font-size: 10px;
@@ -42,9 +42,9 @@
   color: var(--text-secondary);
 }
 .tabActive {
-  color: var(--cyan);
-  border-color: var(--cyan-dim);
-  background: rgba(77, 216, 224, 0.08);
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-soft);
 }
 
 .scroll {
@@ -61,7 +61,7 @@
 
 .item {
   display: block;
-  padding: 9px 12px;
+  padding: 11px 12px;
   border-bottom: 1px solid var(--line);
   text-decoration: none;
   color: var(--text-primary);
@@ -70,16 +70,16 @@
   background: var(--bg-raised);
 }
 .item:hover .headline {
-  color: var(--cyan);
+  color: var(--accent);
 }
 
-/* Headline that mentions a held/watched symbol: amber left rail + tint. */
+/* Headline that mentions a held/watched symbol: warning-gold left rail + tint. */
 .tracked {
-  border-left: 2px solid var(--amber);
-  background: rgba(255, 180, 0, 0.05);
+  border-left: 2px solid var(--warning);
+  background: var(--warning-soft);
 }
 .tracked:hover {
-  background: rgba(255, 180, 0, 0.09);
+  background: var(--warning-soft-strong);
 }
 
 .trackedChip {
@@ -88,8 +88,8 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--bg-void);
-  background: var(--amber);
-  border-radius: var(--radius);
+  background: var(--warning);
+  border-radius: var(--radius-sm);
   padding: 0 5px;
 }
 
@@ -104,7 +104,7 @@
 }
 
 .source {
-  color: var(--amber);
+  color: var(--text-secondary);
 }
 
 .region {
