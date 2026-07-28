@@ -68,6 +68,9 @@ export function PortfolioTable({ onAdd, onImport, onEdit, onOpenDetail }: Portfo
   const [sortKey, setSortKey] = useState<SortKey>('positionValue')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
   const [marketFilter, setMarketFilter] = useState<MarketFilter>('ALL')
+  // Collapsed by default — full table takes real vertical space; showing just
+  // totals until the user asks for the holdings keeps the dashboard scannable.
+  const [expanded, setExpanded] = useState(false)
 
   const filtered = useMemo(() => holdings.filter((h) => matchesMarket(h, marketFilter)), [holdings, marketFilter])
 
@@ -121,11 +124,35 @@ export function PortfolioTable({ onAdd, onImport, onEdit, onOpenDetail }: Portfo
   }
 
   const hasTotals = filteredTotals.USD.positionValue !== 0 || filteredTotals.INR.positionValue !== 0
+  const currencyOrder = baseCurrency === 'USD' ? (['USD', 'INR'] as const) : (['INR', 'USD'] as const)
+
+  function totalsGroups(): JSX.Element[] {
+    return currencyOrder
+      .filter((cur) => filteredTotals[cur].positionValue !== 0)
+      .map((cur) => (
+        <span key={cur} className={styles.footerGroup}>
+          <span className={styles.footerLabel}>{cur} TOTAL</span>
+          <span>{fmtMoney(filteredTotals[cur].positionValue, cur).replace(/^[+−]/, '')}</span>
+          <span className={directionClass(filteredTotals[cur].unrealizedPnL)}>
+            {fmtMoney(filteredTotals[cur].unrealizedPnL, cur)}
+          </span>
+        </span>
+      ))
+  }
 
   return (
     <section className={styles.panel}>
       <div className={styles.header}>
-        <span className={styles.title}>PORTFOLIO</span>
+        <button
+          type="button"
+          className={styles.expandToggle}
+          onClick={() => setExpanded((e) => !e)}
+          aria-expanded={expanded}
+          title={expanded ? 'Collapse' : 'Expand'}
+        >
+          <span className={styles.chevron}>{expanded ? '▾' : '▸'}</span>
+          <span className={styles.title}>PORTFOLIO</span>
+        </button>
         <span className={styles.count}>{sorted.length}</span>
         {holdings.length > 0 && (
           <div className={styles.marketFilter}>
@@ -152,6 +179,13 @@ export function PortfolioTable({ onAdd, onImport, onEdit, onOpenDetail }: Portfo
 
       {holdings.length === 0 ? (
         <p className={styles.empty}>No holdings yet. Add one to start tracking live P&amp;L.</p>
+      ) : !expanded ? (
+        <button type="button" className={styles.collapsedSummary} onClick={() => setExpanded(true)}>
+          {hasTotals ? totalsGroups() : <span className={styles.footerLabel}>No P&amp;L yet</span>}
+          <span className={styles.expandHint}>
+            {sorted.length} holding{sorted.length === 1 ? '' : 's'} — click to expand
+          </span>
+        </button>
       ) : sorted.length === 0 ? (
         <p className={styles.empty}>No {marketFilter === 'INDIA' ? 'India' : 'US'} holdings.</p>
       ) : (
@@ -227,22 +261,7 @@ export function PortfolioTable({ onAdd, onImport, onEdit, onOpenDetail }: Portfo
         </div>
       )}
 
-      {hasTotals && (
-        <div className={styles.footer}>
-          {(baseCurrency === 'USD' ? (['USD', 'INR'] as const) : (['INR', 'USD'] as const)).map(
-            (cur) =>
-              filteredTotals[cur].positionValue !== 0 && (
-                <span key={cur} className={styles.footerGroup}>
-                  <span className={styles.footerLabel}>{cur} TOTAL</span>
-                  <span>{fmtMoney(filteredTotals[cur].positionValue, cur).replace(/^[+−]/, '')}</span>
-                  <span className={directionClass(filteredTotals[cur].unrealizedPnL)}>
-                    {fmtMoney(filteredTotals[cur].unrealizedPnL, cur)}
-                  </span>
-                </span>
-              )
-          )}
-        </div>
-      )}
+      {expanded && hasTotals && <div className={styles.footer}>{totalsGroups()}</div>}
     </section>
   )
 }

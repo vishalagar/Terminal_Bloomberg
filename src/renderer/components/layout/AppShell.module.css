@@ -44,7 +44,9 @@
 }
 
 .left > .panelSurface:first-child {
-  min-height: 460px;
+  /* No min-height: the Portfolio card collapses to just its totals row by
+     default (see PortfolioTable's expand toggle) — forcing a minimum height
+     here would defeat that. max-height still caps it once expanded. */
   max-height: 70vh;
 }
 .left > .panelSurface:last-child {

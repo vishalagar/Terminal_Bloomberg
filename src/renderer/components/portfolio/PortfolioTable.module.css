@@ -13,6 +13,27 @@
   composes: cardTitle from '../../styles/controls.module.css';
 }
 
+.expandToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.expandToggle:hover .title {
+  color: var(--accent);
+}
+
+.chevron {
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  width: 12px;
+  display: inline-block;
+  text-align: center;
+}
+
 .count {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
@@ -171,6 +192,30 @@
   font-family: var(--font-mono);
   font-size: var(--text-base);
   flex-shrink: 0;
+}
+
+.collapsedSummary {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  gap: 40px;
+  padding: 0 24px;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  text-align: left;
+}
+.collapsedSummary:hover {
+  background: var(--bg-raised);
+}
+
+.expandHint {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
 }
 
 .footerGroup {
