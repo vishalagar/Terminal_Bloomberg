@@ -5,6 +5,7 @@ import { createTray } from './tray'
 import { registerIpc } from './ipc'
 import { start as startScheduler } from './services/scheduler'
 import { startCallsLoop } from './services/callsService'
+import { startTelegramBot, stopTelegramBot } from './services/telegramService'
 
 /**
  * Phase A entrypoint: wires window + tray + auto-launch together.
@@ -51,6 +52,7 @@ if (!gotLock) {
     registerIpc()
     startScheduler()
     startCallsLoop()
+    startTelegramBot() // no-ops until enabled + a bot token exist in settings
 
     app.on('activate', () => {
       // macOS convention: re-show/re-create the window when the dock
@@ -68,5 +70,10 @@ if (!gotLock) {
   // when all windows are closed on any platform.
   app.on('window-all-closed', () => {
     // Intentionally not calling app.quit() here.
+  })
+
+  // Abort the Telegram long-poll rather than leaving it to time out on its own.
+  app.on('before-quit', () => {
+    stopTelegramBot()
   })
 }

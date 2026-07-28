@@ -86,17 +86,76 @@ async function fetchFeed(source: FeedSource): Promise<NewsItem[]> {
   }, [])
 }
 
+/**
+ * Yahoo's per-symbol headline feed — distinct from the 5 general-market
+ * feeds above, and the only source that lets a news item be tagged with an
+ * exact symbol instead of guessed via keyword match. Verified live: returns
+ * real, symbol-relevant items for AAPL/TSLA/TCS.NS/INFY.NS/SBIN.NS; empty
+ * channel for some NSE tickers (e.g. RELIANCE.NS) — Yahoo's per-symbol
+ * coverage for Indian tickers is inconsistent, so this is best-effort and
+ * `NewsFeed.tsx`'s keyword-match fallback still covers symbols it misses.
+ */
+async function fetchSymbolFeed(yahooSymbol: string): Promise<NewsItem[]> {
+  const bare = yahooSymbol.replace(/\.(NS|BO)$/, '')
+  const url = `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(bare)}&region=US&lang=en-US`
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), FEED_TIMEOUT_MS)
+  let res: Response
+  try {
+    res = await fetch(url, {
+      headers: {
+        'User-Agent': USER_AGENT,
+        Accept: 'application/rss+xml, application/xml, text/xml, */*'
+      },
+      signal: controller.signal
+    })
+  } finally {
+    clearTimeout(timer)
+  }
+  if (!res.ok) {
+    throw new Error(`Yahoo symbol feed HTTP ${res.status} for ${bare}`)
+  }
+  const xml = await res.text()
+  const feed = await parser.parseString(xml)
+
+  return feed.items.slice(0, ITEMS_PER_FEED).reduce<NewsItem[]>((acc, item) => {
+    const link = item.link ?? item.guid
+    if (!link || !item.title) return acc
+    const dateSource = item.isoDate ?? item.pubDate
+    const parsed = dateSource ? new Date(dateSource).getTime() : NaN
+    acc.push({
+      title: item.title.trim(),
+      link,
+      source: 'Yahoo Finance',
+      pubDate: Number.isFinite(parsed) ? parsed : Date.now(),
+      region: yahooSymbol.endsWith('.NS') || yahooSymbol.endsWith('.BO') ? 'IN' : 'US',
+      symbol: bare
+    })
+    return acc
+  }, [])
+}
+
 export interface FetchNewsResult {
   items: NewsItem[]
   errors: string[]
 }
 
-export async function fetchNews(): Promise<FetchNewsResult> {
+export async function fetchNews(trackedSymbols: string[] = []): Promise<FetchNewsResult> {
   const errors: string[] = []
-  const settled = await Promise.allSettled(FEEDS.map(fetchFeed))
+  const [generalSettled, symbolSettled] = await Promise.all([
+    Promise.allSettled(FEEDS.map(fetchFeed)),
+    Promise.allSettled(trackedSymbols.map(fetchSymbolFeed))
+  ])
 
   const all: NewsItem[] = []
-  settled.forEach((result, i) => {
+  // Symbol-tagged items go first so a link shared with a general-feed item
+  // keeps its exact `symbol` tag through the dedupe below.
+  symbolSettled.forEach((result) => {
+    if (result.status === 'fulfilled') all.push(...result.value)
+  })
+  // Per-symbol feed failures/empties are expected and silent — never surfaced
+  // as errors, since the general feeds + keyword fallback already cover it.
+  generalSettled.forEach((result, i) => {
     if (result.status === 'fulfilled') {
       all.push(...result.value)
     } else {

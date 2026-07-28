@@ -64,6 +64,8 @@ export interface NewsItem {
   /** Epoch ms. */
   pubDate: number
   region: 'US' | 'IN'
+  /** Bare ticker (e.g. "AAPL"), present only when this item came from that symbol's own Yahoo news feed. */
+  symbol?: string
 }
 
 /** Computed US/India market session state, refreshed by `marketHours.ts`. */
@@ -126,6 +128,14 @@ export interface AddHoldingInput {
 /** Input for `portfolio:edit` — symbol/exchange are immutable after creation. */
 export type EditHoldingPatch = Partial<Omit<AddHoldingInput, 'symbol' | 'exchange'>>
 
+/** Return shape of `portfolio:add` — `merged: true` when an existing holding for the same
+ *  symbol+exchange was found and had this input's quantity/cost folded into it instead of a
+ *  second row being created (duplicate symbol+exchange holdings are never allowed). */
+export interface AddHoldingResult {
+  holding: Holding
+  merged: boolean
+}
+
 /** A holding enriched with live P&L. Fields are null when no quote is cached yet for its symbol. */
 export interface EnrichedHolding extends Holding {
   currentPrice: number | null
@@ -151,11 +161,19 @@ export interface PortfolioUpdatePayload {
 }
 
 /** One match from `symbols:search` (Yahoo's search endpoint), filtered to
- *  EQUITY instruments on exchanges this app supports (US/NSE/BSE). */
+ *  EQUITY and ETF instruments on exchanges this app supports (US/NSE/BSE). */
 export interface SymbolSearchResult {
   symbol: string
   name: string
   exchange: Exchange
+}
+
+/** One holding extracted from a portfolio screenshot by `ai:parseScreenshot`. */
+export interface ParsedHolding {
+  symbol: string
+  exchange: Exchange
+  quantity: number
+  avgBuyPrice?: number
 }
 
 // ---------------------------------------------------------------------------
@@ -277,6 +295,37 @@ export interface CallsUpdatePayload {
   /** True when the underlying daily history is older than one completed session. */
   stale: boolean
   lastError: string | null
+}
+
+// ---------------------------------------------------------------------------
+// Telegram bot (`telegram:*`) — long-poll bot running in the main process.
+// Pushes an alert on genuinely new F&O calls (see `telegramService.ts` for the
+// dedup key) and answers slash commands for portfolio + calls. Locked to a
+// single paired chat. See `tasks/plan-telegram-bot.md` for the full design.
+// ---------------------------------------------------------------------------
+
+export type TelegramConnectionState = 'DISABLED' | 'STARTING' | 'PAIRING' | 'CONNECTED' | 'ERROR'
+
+/** Persisted Telegram config, mirrored in `settingsStore.ts`. */
+export interface TelegramSettings {
+  botToken: string
+  chatId: string
+  enabled: boolean
+}
+
+/** Return shape of `telegram:status`, and the push payload for `telegram:update`. */
+export interface TelegramStatus {
+  state: TelegramConnectionState
+  /** Bot @username from `getMe`, null before a successful handshake. */
+  botUsername: string | null
+  chatId: string | null
+  /** Code to send as `/start <code>` while `state === 'PAIRING'`. */
+  pairingCode: string | null
+  lastError: string | null
+  /** Epoch ms of the last successful `getUpdates` round-trip. */
+  lastPollAt: number | null
+  /** Epoch ms of the last alert sent. */
+  lastAlertAt: number | null
 }
 
 /** Return payload of `stock:detail`. */

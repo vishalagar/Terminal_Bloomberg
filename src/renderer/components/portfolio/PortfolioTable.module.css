@@ -31,6 +31,32 @@
   flex: 1;
 }
 
+.marketFilter {
+  display: flex;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.marketPill {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--text-tertiary);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.marketPill:hover {
+  color: var(--text-primary);
+  border-color: var(--line-bright);
+}
+.marketPillActive {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-soft);
+}
+
 .addButton {
   background: var(--accent);
   border: 1px solid var(--accent);

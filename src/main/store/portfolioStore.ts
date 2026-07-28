@@ -1,6 +1,7 @@
 import Store from 'electron-store'
 import type {
   AddHoldingInput,
+  AddHoldingResult,
   CurrencyTotals,
   EditHoldingPatch,
   EnrichedHolding,
@@ -57,18 +58,47 @@ export function list(): Holding[] {
   return store.get('holdings', [])
 }
 
-export function add(input: AddHoldingInput): Holding {
+/**
+ * Adding a symbol+exchange that already has a holding never creates a second
+ * row — it folds the new quantity/cost into the existing one (weighted-average
+ * avgBuyPrice) and returns `merged: true` instead. Callers (Add Holding form,
+ * screenshot import, Telegram `/add`) surface that to the user rather than
+ * silently doubling up a position.
+ */
+export function add(input: AddHoldingInput): AddHoldingResult {
   const symbol = input.symbol.trim().toUpperCase()
   if (!symbol) {
     throw new Error('Holding requires a symbol')
   }
+  const yahooSymbol = yahooSymbolFor(symbol, input.exchange)
   const { avgBuyPrice, amountInvested } = validateAndDerive(input)
+  const holdings = list()
+  const existingIndex = holdings.findIndex((h) => h.yahooSymbol === yahooSymbol)
+
+  if (existingIndex !== -1) {
+    const existing = holdings[existingIndex]
+    const existingCostBasis = existing.amountInvested ?? (existing.avgBuyPrice ?? 0) * existing.quantity
+    const mergedQuantity = existing.quantity + input.quantity
+    const mergedAmountInvested = existingCostBasis + amountInvested
+    const merged: Holding = {
+      ...existing,
+      quantity: mergedQuantity,
+      amountInvested: mergedAmountInvested,
+      avgBuyPrice: mergedAmountInvested / mergedQuantity,
+      note: input.note ?? existing.note,
+      updatedAt: Date.now()
+    }
+    holdings[existingIndex] = merged
+    store.set('holdings', holdings)
+    return { holding: merged, merged: true }
+  }
+
   const now = Date.now()
   const holding: Holding = {
     id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
     symbol,
     exchange: input.exchange,
-    yahooSymbol: yahooSymbolFor(symbol, input.exchange),
+    yahooSymbol,
     quantity: input.quantity,
     avgBuyPrice,
     amountInvested,
@@ -77,10 +107,9 @@ export function add(input: AddHoldingInput): Holding {
     createdAt: now,
     updatedAt: now
   }
-  const holdings = list()
   holdings.push(holding)
   store.set('holdings', holdings)
-  return holding
+  return { holding, merged: false }
 }
 
 export function edit(id: string, patch: EditHoldingPatch): Holding {

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import type { DetailRange, EarningsQuarter, StockDetail } from '@shared/types'
 import { Modal } from '@renderer/components/common/Modal'
 import styles from './StockDetailModal.module.css'
 
 /**
- * Click a symbol anywhere (portfolio, watchlist, ticker tape) to open this.
+ * Click a symbol anywhere (portfolio, watchlist) to open this.
  * Price-history line chart (1D/1M/6M) + day/52-week stats always render from
  * the reliable chart endpoint; market cap / P/E / quarterly earnings / next
  * earnings + dividend dates come from the brittle quoteSummary endpoint and
@@ -33,7 +34,36 @@ function fmtCompact(n: number | null): string {
   return String(n)
 }
 
-function PriceChart({ points, up }: { points: StockDetail['points']; up: boolean }): JSX.Element {
+function fmtChartTime(t: number): string {
+  return new Date(t).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+}
+
+/** Frozen drag-selection endpoints, always in chronological (not drag-direction) order. */
+interface Selection {
+  loIdx: number
+  hiIdx: number
+}
+
+function PriceChart({
+  points,
+  up,
+  currency
+}: {
+  points: StockDetail['points']
+  up: boolean
+  currency: 'USD' | 'INR' | null
+}): JSX.Element {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null)
+  const [isDown, setIsDown] = useState(false)
+  const [dragStartIdx, setDragStartIdx] = useState<number | null>(null)
+  const [selection, setSelection] = useState<Selection | null>(null)
+
   if (points.length < 2) {
     return <div className={styles.chartEmpty}>No price history for this range.</div>
   }
@@ -50,17 +80,128 @@ function PriceChart({ points, up }: { points: StockDetail['points']; up: boolean
   const area = `${line} L${x(points.length - 1).toFixed(1)} ${H - pad} L${x(0).toFixed(1)} ${H - pad} Z`
   const color = up ? 'var(--up)' : 'var(--down)'
 
+  function indexFromClientX(clientX: number): number {
+    const rect = wrapRef.current!.getBoundingClientRect()
+    const relX = ((clientX - rect.left) / rect.width) * W
+    const idx = Math.round(((relX - pad) / (W - 2 * pad)) * (points.length - 1))
+    return Math.min(points.length - 1, Math.max(0, idx))
+  }
+
+  function handleMouseMove(e: ReactMouseEvent): void {
+    const idx = indexFromClientX(e.clientX)
+    setHoverIdx(idx)
+  }
+
+  function handleMouseDown(e: ReactMouseEvent): void {
+    const idx = indexFromClientX(e.clientX)
+    setDragStartIdx(idx)
+    setHoverIdx(idx)
+    setIsDown(true)
+  }
+
+  function handleMouseUp(e: ReactMouseEvent): void {
+    if (isDown && dragStartIdx != null) {
+      const idx = indexFromClientX(e.clientX)
+      if (idx !== dragStartIdx) {
+        setSelection({ loIdx: Math.min(dragStartIdx, idx), hiIdx: Math.max(dragStartIdx, idx) })
+      } else {
+        // Plain click, no drag distance — clears any existing selection.
+        setSelection(null)
+      }
+    }
+    setIsDown(false)
+    setDragStartIdx(null)
+  }
+
+  function handleMouseLeave(): void {
+    setHoverIdx(null)
+    setIsDown(false)
+    setDragStartIdx(null)
+  }
+
+  const liveIdx = hoverIdx
+  const dragEndIdx = isDown && dragStartIdx != null ? hoverIdx : null
+  const liveLoIdx = dragStartIdx != null && dragEndIdx != null ? Math.min(dragStartIdx, dragEndIdx) : null
+  const liveHiIdx = dragStartIdx != null && dragEndIdx != null ? Math.max(dragStartIdx, dragEndIdx) : null
+
+  const bandLo = liveLoIdx ?? selection?.loIdx ?? null
+  const bandHi = liveHiIdx ?? selection?.hiIdx ?? null
+
   return (
-    <svg
-      className={styles.chart}
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="none"
-      role="img"
-      aria-label="Price history"
+    <div
+      ref={wrapRef}
+      className={styles.chartWrap}
+      onMouseMove={handleMouseMove}
+      onMouseDown={handleMouseDown}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseLeave}
     >
-      <path d={area} fill={color} opacity={0.08} />
-      <path d={line} fill="none" stroke={color} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-    </svg>
+      <svg
+        className={styles.chart}
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Price history"
+      >
+        <path d={area} fill={color} opacity={0.08} />
+        <path d={line} fill="none" stroke={color} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+        {bandLo != null && bandHi != null && (
+          <rect
+            x={x(bandLo)}
+            y={pad}
+            width={Math.max(0.5, x(bandHi) - x(bandLo))}
+            height={H - 2 * pad}
+            fill="var(--accent)"
+            opacity={0.12}
+          />
+        )}
+        {liveIdx != null && (
+          <>
+            <line
+              x1={x(liveIdx)}
+              x2={x(liveIdx)}
+              y1={pad}
+              y2={H - pad}
+              stroke="var(--text-tertiary)"
+              strokeWidth={1}
+              strokeDasharray="2,2"
+              vectorEffect="non-scaling-stroke"
+            />
+            <circle cx={x(liveIdx)} cy={y(points[liveIdx].price)} r={3} fill={color} />
+          </>
+        )}
+      </svg>
+
+      {liveIdx != null && (
+        <div
+          className={styles.chartTooltip}
+          style={{ left: `${(x(liveIdx) / W) * 100}%`, top: `${(y(points[liveIdx].price) / H) * 100}%` }}
+        >
+          <span className={styles.chartTooltipPrice}>{fmtPrice(points[liveIdx].price, currency)}</span>
+          <span className={styles.chartTooltipTime}>{fmtChartTime(points[liveIdx].t)}</span>
+        </div>
+      )}
+
+      {bandLo != null && bandHi != null && bandLo !== bandHi && (
+        <div className={styles.chartRangeLabel} style={{ left: `${((x(bandLo) + x(bandHi)) / 2 / W) * 100}%` }}>
+          {(() => {
+            const fromP = points[bandLo].price
+            const toP = points[bandHi].price
+            const diff = toP - fromP
+            const pct = fromP !== 0 ? (diff / fromP) * 100 : 0
+            const rangeUp = diff >= 0
+            return (
+              <span className={rangeUp ? styles.up : styles.down}>
+                {rangeUp ? '+' : '−'}
+                {sym(currency)}
+                {Math.abs(diff).toFixed(2)} ({rangeUp ? '+' : ''}
+                {pct.toFixed(2)}%)
+              </span>
+            )
+          })()}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -164,7 +305,7 @@ export function StockDetailModal({ yahooSymbol, onClose }: { yahooSymbol: string
         ) : detail?.error ? (
           <div className={styles.chartEmpty}>Couldn’t load chart: {detail.error}</div>
         ) : detail ? (
-          <PriceChart points={detail.points} up={up} />
+          <PriceChart key={range} points={detail.points} up={up} currency={detail.currency} />
         ) : (
           <div className={styles.chartEmpty}>No data.</div>
         )}

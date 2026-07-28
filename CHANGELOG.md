@@ -37,6 +37,35 @@ Versioning is informal (personal project). Dates are the day the work landed.
 Three commits on top of the initial launch (`ea0ef67`), not yet merged to
 `main` or version-bumped.
 
+### Features (2026-07-28)
+- **Telegram bot** — long-polls the Telegram Bot API from inside the main
+  process (no separate server, only runs while the app runs). Pushes an alert
+  with the full rationale the moment a genuinely new F&O call appears (deduped
+  by strategy+symbol+side+entry, not the recompute-timestamped call id — see
+  `ARCHITECTURE.md`). Slash commands: `/portfolio`, `/calls [n]`, `/status`,
+  `/add <SYMBOL> <NSE|BSE|US> <QTY> <AVG_PRICE>`, `/remove <id|SYMBOL>`.
+  Locked to a single paired chat via a one-time `/start <code>` pairing code;
+  any other chat is silently ignored. Configured from the Settings modal (bot
+  token, enable toggle, live status, TEST, UNLINK).
+- **Multi-screenshot portfolio import** — Import Screenshot modal now takes up
+  to 10 screenshots in one go (thumbnail grid; click/drag/paste all append),
+  each parsed independently so one unreadable screenshot doesn't block the
+  rest, merged into a single review table before bulk-adding.
+- **No duplicate holdings** — adding a symbol+exchange that's already in the
+  portfolio no longer creates a second row; it merges the new quantity/cost
+  into the existing holding (weighted-average price) instead. Applies to the
+  Add Holding form, screenshot import (rows show a live "will merge" notice
+  when they match an existing holding or an earlier row in the same batch),
+  and the Telegram bot's `/add`.
+- **Portfolio market filter** — ALL / US / INDIA pill filter on the Portfolio
+  Table (INDIA = NSE+BSE combined); the per-currency footer totals narrow
+  along with it.
+
+### Removed (2026-07-28)
+- **TickerTape** — the scrolling top marquee of every tracked symbol. The
+  Portfolio Table's new market filter covers the same at-a-glance role
+  without a second animated element competing with it.
+
 ### UI — "Clean Desk" redesign (2026-07-23)
 Modernized the whole look away from the retro phosphor-CRT terminal feel.
 CSS/tokens only — no behavior change.

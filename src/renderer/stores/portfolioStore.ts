@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type {
   AddHoldingInput,
+  AddHoldingResult,
   CurrencyTotals,
   EditHoldingPatch,
   EnrichedHolding,
@@ -29,7 +30,7 @@ interface PortfolioState {
   holdings: EnrichedHolding[]
   totals: { USD: CurrencyTotals; INR: CurrencyTotals }
   watchlist: WatchlistEntry[]
-  addHolding: (input: AddHoldingInput) => Promise<void>
+  addHolding: (input: AddHoldingInput) => Promise<AddHoldingResult>
   editHolding: (id: string, patch: EditHoldingPatch) => Promise<void>
   removeHolding: (id: string) => Promise<void>
   addToWatchlist: (symbol: string, exchange: Exchange) => Promise<void>
@@ -46,7 +47,7 @@ export const usePortfolioStore = create<PortfolioState>(() => ({
   totals: { USD: { ...EMPTY_TOTALS }, INR: { ...EMPTY_TOTALS } },
   watchlist: [],
   addHolding: async (input) => {
-    await window.api.portfolio.add(input)
+    return window.api.portfolio.add(input)
   },
   editHolding: async (id, patch) => {
     await window.api.portfolio.edit(id, patch)

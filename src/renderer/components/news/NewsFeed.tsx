@@ -9,9 +9,7 @@ import styles from './NewsFeed.module.css'
 /**
  * Merged US+IN headlines, region filter, opens externally via
  * `window.api.shell.openExternal` rather than letting Electron navigate the
- * app window itself. No ticker-strip flourish here — `TickerTape` is
- * already the app's one scrolling/animated element; a second marquee would
- * just compete with it.
+ * app window itself.
  */
 
 type Region = 'ALL' | 'US' | 'IN'
@@ -37,10 +35,19 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/** First tracked symbol whose ticker or company name appears in the title, else null. */
-function matchTracked(title: string, terms: TrackedTerm[]): string | null {
+/**
+ * `item.symbol` (set only for items from a per-symbol Yahoo feed, see
+ * `newsService.ts`'s `fetchSymbolFeed`) is an exact tag — trust it over the
+ * keyword-regex fallback, which general-feed items still rely on since they
+ * carry no ticker from source at all.
+ */
+function matchTracked(item: NewsItem, terms: TrackedTerm[]): string | null {
+  if (item.symbol) {
+    const exact = terms.find((t) => t.label === item.symbol)
+    if (exact) return exact.label
+  }
   for (const term of terms) {
-    if (term.patterns.some((re) => re.test(title))) return term.label
+    if (term.patterns.some((re) => re.test(item.title))) return term.label
   }
   return null
 }
@@ -102,7 +109,7 @@ export function NewsFeed(): JSX.Element {
   }, [holdings, watchlist, quotes])
 
   const regionFiltered = region === 'ALL' ? items : items.filter((i) => i.region === region)
-  const decorated = regionFiltered.map((item) => ({ item, tracked: matchTracked(item.title, terms) }))
+  const decorated = regionFiltered.map((item) => ({ item, tracked: matchTracked(item, terms) }))
   const trackedCount = decorated.filter((d) => d.tracked).length
   const filtered = trackedOnly ? decorated.filter((d) => d.tracked) : decorated
 

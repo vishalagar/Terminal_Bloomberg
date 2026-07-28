@@ -83,3 +83,45 @@
   border-color: var(--line-bright);
   color: var(--text-primary);
 }
+
+.keyRow {
+  display: flex;
+  gap: 6px;
+}
+
+.textInput {
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  color: var(--text-primary);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  width: 160px;
+}
+.textInput:focus {
+  border-color: var(--accent);
+}
+
+.sectionTitle {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.statusLine {
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+.statusOk {
+  color: var(--accent);
+}
+
+.statusErr {
+  color: var(--danger);
+}

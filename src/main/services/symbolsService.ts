@@ -11,8 +11,8 @@ import { symbolFor } from './quotesService'
  * suffixes: `"NSI"` for NSE, `"BSE"` for BSE, and a handful of distinct
  * codes for US exchanges (confirmed live: `NMS` Nasdaq, `NYQ` NYSE; also
  * mapping the other well-known Yahoo US venue codes). Everything else
- * (other countries, non-equity instruments) is dropped — this app only
- * supports US/NSE/BSE.
+ * (other countries, instrument types besides equities/ETFs) is dropped —
+ * this app only supports US/NSE/BSE equities and ETFs.
  */
 
 const USER_AGENT =
@@ -51,7 +51,7 @@ export async function searchSymbols(query: string): Promise<SymbolSearchResult[]
 
     const results: SymbolSearchResult[] = []
     for (const quote of quotes) {
-      if (quote.quoteType !== 'EQUITY') continue
+      if (quote.quoteType !== 'EQUITY' && quote.quoteType !== 'ETF') continue
       const exchange = exchangeFor(quote.exchange)
       if (!exchange) continue
       results.push({

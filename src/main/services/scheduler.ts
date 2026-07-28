@@ -71,7 +71,7 @@ async function pollQuotes(): Promise<void> {
 
 async function pollNews(): Promise<void> {
   try {
-    const { items, errors } = await fetchNews()
+    const { items, errors } = await fetchNews(getSymbols())
     cache.updateNews(items)
     console.log(
       `[scheduler] news: ${items.length} items`,

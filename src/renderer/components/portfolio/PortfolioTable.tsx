@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { EnrichedHolding } from '@shared/types'
+import type { CurrencyTotals, EnrichedHolding } from '@shared/types'
 import { usePortfolioStore } from '@renderer/stores/portfolioStore'
 import { usePreferencesStore } from '@renderer/stores/preferencesStore'
 import { useQuotesStore } from '@renderer/stores/quotesStore'
@@ -13,6 +13,21 @@ import styles from './PortfolioTable.module.css'
  */
 
 type SortKey = 'symbol' | 'quantity' | 'avgBuyPrice' | 'currentPrice' | 'dayChange' | 'positionValue' | 'unrealizedPnL'
+type MarketFilter = 'ALL' | 'US' | 'INDIA'
+
+const MARKET_FILTERS: { value: MarketFilter; label: string }[] = [
+  { value: 'ALL', label: 'ALL' },
+  { value: 'US', label: 'US' },
+  { value: 'INDIA', label: 'INDIA' }
+]
+
+const EMPTY_TOTALS: CurrencyTotals = { positionValue: 0, unrealizedPnL: 0, dayChange: 0 }
+
+function matchesMarket(h: EnrichedHolding, filter: MarketFilter): boolean {
+  if (filter === 'ALL') return true
+  if (filter === 'US') return h.exchange === 'US'
+  return h.exchange === 'NSE' || h.exchange === 'BSE'
+}
 
 const ACCESSORS: Record<SortKey, (h: EnrichedHolding) => number | string> = {
   symbol: (h) => h.symbol,
@@ -38,13 +53,13 @@ function fmtMoney(n: number | null, currency: 'USD' | 'INR' | null): string {
 
 interface PortfolioTableProps {
   onAdd: () => void
+  onImport: () => void
   onEdit: (holding: EnrichedHolding) => void
   onOpenDetail: (yahooSymbol: string) => void
 }
 
-export function PortfolioTable({ onAdd, onEdit, onOpenDetail }: PortfolioTableProps): JSX.Element {
+export function PortfolioTable({ onAdd, onImport, onEdit, onOpenDetail }: PortfolioTableProps): JSX.Element {
   const holdings = usePortfolioStore((s) => s.holdings)
-  const totals = usePortfolioStore((s) => s.totals)
   const removeHolding = usePortfolioStore((s) => s.removeHolding)
   const baseCurrency = usePreferencesStore((s) => s.baseCurrency)
   const quotes = useQuotesStore((s) => s.quotes)
@@ -52,10 +67,13 @@ export function PortfolioTable({ onAdd, onEdit, onOpenDetail }: PortfolioTablePr
 
   const [sortKey, setSortKey] = useState<SortKey>('positionValue')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
+  const [marketFilter, setMarketFilter] = useState<MarketFilter>('ALL')
+
+  const filtered = useMemo(() => holdings.filter((h) => matchesMarket(h, marketFilter)), [holdings, marketFilter])
 
   const sorted = useMemo(() => {
     const accessor = ACCESSORS[sortKey]
-    const copy = [...holdings]
+    const copy = [...filtered]
     copy.sort((a, b) => {
       const av = accessor(a)
       const bv = accessor(b)
@@ -63,7 +81,21 @@ export function PortfolioTable({ onAdd, onEdit, onOpenDetail }: PortfolioTablePr
       return sortDir === 'asc' ? cmp : -cmp
     })
     return copy
-  }, [holdings, sortKey, sortDir])
+  }, [filtered, sortKey, sortDir])
+
+  // Footer totals must reflect the filter — main's `totals` is computed over
+  // every holding, which would misrepresent things once e.g. INDIA-only is selected.
+  const filteredTotals = useMemo(() => {
+    const result = { USD: { ...EMPTY_TOTALS }, INR: { ...EMPTY_TOTALS } }
+    for (const h of filtered) {
+      if (h.currency == null) continue
+      const bucket = result[h.currency]
+      bucket.positionValue += h.positionValue ?? 0
+      bucket.unrealizedPnL += h.unrealizedPnL ?? 0
+      bucket.dayChange += h.dayChange ?? 0
+    }
+    return result
+  }, [filtered])
 
   function toggleSort(key: SortKey): void {
     if (key === sortKey) {
@@ -88,14 +120,31 @@ export function PortfolioTable({ onAdd, onEdit, onOpenDetail }: PortfolioTablePr
     )
   }
 
-  const hasTotals = totals.USD.positionValue !== 0 || totals.INR.positionValue !== 0
+  const hasTotals = filteredTotals.USD.positionValue !== 0 || filteredTotals.INR.positionValue !== 0
 
   return (
     <section className={styles.panel}>
       <div className={styles.header}>
         <span className={styles.title}>PORTFOLIO</span>
-        <span className={styles.count}>{holdings.length}</span>
+        <span className={styles.count}>{sorted.length}</span>
+        {holdings.length > 0 && (
+          <div className={styles.marketFilter}>
+            {MARKET_FILTERS.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                className={`${styles.marketPill} ${marketFilter === f.value ? styles.marketPillActive : ''}`}
+                onClick={() => setMarketFilter(f.value)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className={styles.spacer} />
+        <button className={styles.addButton} onClick={onImport} title="Import holdings from a screenshot">
+          IMPORT SCREENSHOT
+        </button>
         <button className={styles.addButton} onClick={onAdd} title="Add holding (N)">
           + ADD HOLDING
         </button>
@@ -103,6 +152,8 @@ export function PortfolioTable({ onAdd, onEdit, onOpenDetail }: PortfolioTablePr
 
       {holdings.length === 0 ? (
         <p className={styles.empty}>No holdings yet. Add one to start tracking live P&amp;L.</p>
+      ) : sorted.length === 0 ? (
+        <p className={styles.empty}>No {marketFilter === 'INDIA' ? 'India' : 'US'} holdings.</p>
       ) : (
         <div className={styles.scroll}>
           <table className={styles.table}>
@@ -180,12 +231,12 @@ export function PortfolioTable({ onAdd, onEdit, onOpenDetail }: PortfolioTablePr
         <div className={styles.footer}>
           {(baseCurrency === 'USD' ? (['USD', 'INR'] as const) : (['INR', 'USD'] as const)).map(
             (cur) =>
-              totals[cur].positionValue !== 0 && (
+              filteredTotals[cur].positionValue !== 0 && (
                 <span key={cur} className={styles.footerGroup}>
                   <span className={styles.footerLabel}>{cur} TOTAL</span>
-                  <span>{fmtMoney(totals[cur].positionValue, cur).replace(/^[+−]/, '')}</span>
-                  <span className={directionClass(totals[cur].unrealizedPnL)}>
-                    {fmtMoney(totals[cur].unrealizedPnL, cur)}
+                  <span>{fmtMoney(filteredTotals[cur].positionValue, cur).replace(/^[+−]/, '')}</span>
+                  <span className={directionClass(filteredTotals[cur].unrealizedPnL)}>
+                    {fmtMoney(filteredTotals[cur].unrealizedPnL, cur)}
                   </span>
                 </span>
               )

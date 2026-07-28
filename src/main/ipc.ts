@@ -19,8 +19,18 @@ import * as cache from './services/cache'
 import * as portfolioStore from './store/portfolioStore'
 import { searchSymbols } from './services/symbolsService'
 import { fetchStockDetail } from './services/stockDetailService'
+import { parsePortfolioScreenshot } from './services/aiService'
 import { getAutoLaunch, setAutoLaunch } from './autolaunch'
 import { refreshTrayMenu } from './tray'
+import * as settingsStore from './store/settingsStore'
+import {
+  telegramEvents,
+  getStatus as getTelegramStatus,
+  testTelegramConnection,
+  restartTelegramBot,
+  unpairTelegram
+} from './services/telegramService'
+import type { TelegramSettings, TelegramStatus } from '@shared/types'
 
 /**
  * Wires the scheduler's push events to `webContents.send` and registers
@@ -95,6 +105,18 @@ export function registerIpc(): void {
     broadcast('calls:update', payload)
   })
 
+  // Telegram bot — status pushes to Settings UI; portfolio mutations made via
+  // bot commands need the same resync + broadcast a renderer-driven mutation
+  // gets, otherwise a bot-added symbol never starts getting quotes and the
+  // open desktop UI shows a stale portfolio.
+  telegramEvents.on('status', (status: TelegramStatus) => {
+    broadcast('telegram:update', status)
+  })
+  telegramEvents.on('portfolio:changed', () => {
+    resyncScheduler()
+    broadcastPortfolio()
+  })
+
   ipcMain.handle('quotes:refreshNow', async () => {
     await refreshNow()
     return { quotes: cache.getQuotes(), news: cache.getNews() }
@@ -128,10 +150,10 @@ export function registerIpc(): void {
   ipcMain.handle('portfolio:list', () => portfolioStore.computePortfolio(cache.getQuotes()))
 
   ipcMain.handle('portfolio:add', (_event, input: AddHoldingInput) => {
-    const holding = portfolioStore.add(input)
+    const result = portfolioStore.add(input)
     resyncScheduler()
     broadcastPortfolio()
-    return holding
+    return result
   })
 
   ipcMain.handle('portfolio:edit', (_event, id: string, patch: EditHoldingPatch) => {
@@ -177,4 +199,27 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle('shell:openExternal', (_event, url: string) => shell.openExternal(url))
+
+  ipcMain.handle('settings:getOpenAiKey', () => settingsStore.getOpenAiKey())
+
+  ipcMain.handle('settings:setOpenAiKey', (_event, key: string) => settingsStore.setOpenAiKey(key))
+
+  ipcMain.handle('ai:parseScreenshot', (_event, imageDataUrl: string) => parsePortfolioScreenshot(imageDataUrl))
+
+  ipcMain.handle('settings:getTelegram', () => settingsStore.getTelegramSettings())
+
+  ipcMain.handle('settings:setTelegram', (_event, patch: Partial<TelegramSettings>) => {
+    const settings = settingsStore.setTelegramSettings(patch)
+    restartTelegramBot()
+    return settings
+  })
+
+  ipcMain.handle('telegram:status', () => getTelegramStatus())
+
+  ipcMain.handle('telegram:test', () => testTelegramConnection())
+
+  ipcMain.handle('telegram:unlink', () => {
+    unpairTelegram()
+    return getTelegramStatus()
+  })
 }

@@ -5,13 +5,13 @@ import { initNewsStore } from '@renderer/stores/newsStore'
 import { initMarketStore } from '@renderer/stores/marketStore'
 import { initPortfolioStore } from '@renderer/stores/portfolioStore'
 import { initCallsStore } from '@renderer/stores/callsStore'
-import { TickerTape } from '@renderer/components/market/TickerTape'
 import { MarketStatusBar, type AppView } from '@renderer/components/market/MarketStatusBar'
 import { PortfolioTable } from '@renderer/components/portfolio/PortfolioTable'
 import { WatchlistTable } from '@renderer/components/watchlist/WatchlistTable'
 import { NewsFeed } from '@renderer/components/news/NewsFeed'
 import { CallsView } from '@renderer/components/calls/CallsView'
 import { AddStockModal } from '@renderer/components/portfolio/AddStockModal'
+import { ImportScreenshotModal } from '@renderer/components/portfolio/ImportScreenshotModal'
 import { SettingsPanel } from '@renderer/components/common/SettingsPanel'
 import { StockDetailModal } from '@renderer/components/stock/StockDetailModal'
 import styles from './AppShell.module.css'
@@ -27,6 +27,7 @@ type StockModalState = { mode: 'add' } | { mode: 'edit'; holding: EnrichedHoldin
 export function AppShell(): JSX.Element {
   const [view, setView] = useState<AppView>('DASHBOARD')
   const [stockModal, setStockModal] = useState<StockModalState>(null)
+  const [importOpen, setImportOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [detailSymbol, setDetailSymbol] = useState<string | null>(null)
 
@@ -43,7 +44,7 @@ export function AppShell(): JSX.Element {
     function onKeyDown(e: KeyboardEvent): void {
       const target = e.target as HTMLElement | null
       const isTyping = target != null && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
-      if (isTyping || stockModal || settingsOpen || e.metaKey || e.ctrlKey || e.altKey) return
+      if (isTyping || stockModal || importOpen || settingsOpen || e.metaKey || e.ctrlKey || e.altKey) return
 
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault()
@@ -58,11 +59,10 @@ export function AppShell(): JSX.Element {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [stockModal, settingsOpen])
+  }, [stockModal, importOpen, settingsOpen])
 
   return (
     <div className={styles.shell}>
-      <TickerTape onOpenDetail={setDetailSymbol} />
       <MarketStatusBar view={view} onViewChange={setView} onOpenSettings={() => setSettingsOpen(true)} />
 
       {view === 'DASHBOARD' ? (
@@ -71,6 +71,7 @@ export function AppShell(): JSX.Element {
             <div className={styles.panelSurface}>
               <PortfolioTable
                 onAdd={() => setStockModal({ mode: 'add' })}
+                onImport={() => setImportOpen(true)}
                 onEdit={(holding) => setStockModal({ mode: 'edit', holding })}
                 onOpenDetail={setDetailSymbol}
               />
@@ -93,6 +94,7 @@ export function AppShell(): JSX.Element {
           onClose={() => setStockModal(null)}
         />
       )}
+      {importOpen && <ImportScreenshotModal onClose={() => setImportOpen(false)} />}
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
       {detailSymbol && <StockDetailModal yahooSymbol={detailSymbol} onClose={() => setDetailSymbol(null)} />}
     </div>

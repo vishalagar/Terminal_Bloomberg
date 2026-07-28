@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
   AddHoldingInput,
+  AddHoldingResult,
   CallsUpdatePayload,
   DetailRange,
   EditHoldingPatch,
@@ -8,10 +9,13 @@ import type {
   Holding,
   MarketUpdatePayload,
   NewsUpdatePayload,
+  ParsedHolding,
   PortfolioUpdatePayload,
   QuotesUpdatePayload,
   StockDetail,
   SymbolSearchResult,
+  TelegramSettings,
+  TelegramStatus,
   WatchlistEntry
 } from '@shared/types'
 
@@ -71,7 +75,7 @@ const api = {
 
   portfolio: {
     list: (): Promise<PortfolioUpdatePayload> => ipcRenderer.invoke('portfolio:list'),
-    add: (input: AddHoldingInput): Promise<Holding> => ipcRenderer.invoke('portfolio:add', input),
+    add: (input: AddHoldingInput): Promise<AddHoldingResult> => ipcRenderer.invoke('portfolio:add', input),
     edit: (id: string, patch: EditHoldingPatch): Promise<Holding> => ipcRenderer.invoke('portfolio:edit', id, patch),
     remove: (id: string): Promise<void> => ipcRenderer.invoke('portfolio:remove', id),
     onUpdate: (callback: (payload: PortfolioUpdatePayload) => void): Unsubscribe =>
@@ -102,6 +106,26 @@ const api = {
 
   shell: {
     openExternal: (url: string): Promise<void> => ipcRenderer.invoke('shell:openExternal', url)
+  },
+
+  settings: {
+    getOpenAiKey: (): Promise<string> => ipcRenderer.invoke('settings:getOpenAiKey'),
+    setOpenAiKey: (key: string): Promise<void> => ipcRenderer.invoke('settings:setOpenAiKey', key)
+  },
+
+  ai: {
+    parseScreenshot: (imageDataUrl: string): Promise<ParsedHolding[]> =>
+      ipcRenderer.invoke('ai:parseScreenshot', imageDataUrl)
+  },
+
+  telegram: {
+    getSettings: (): Promise<TelegramSettings> => ipcRenderer.invoke('settings:getTelegram'),
+    setSettings: (patch: Partial<TelegramSettings>): Promise<TelegramSettings> =>
+      ipcRenderer.invoke('settings:setTelegram', patch),
+    status: (): Promise<TelegramStatus> => ipcRenderer.invoke('telegram:status'),
+    test: (): Promise<{ ok: boolean; message: string }> => ipcRenderer.invoke('telegram:test'),
+    unlink: (): Promise<TelegramStatus> => ipcRenderer.invoke('telegram:unlink'),
+    onUpdate: (callback: (payload: TelegramStatus) => void): Unsubscribe => onUpdate('telegram:update', callback)
   }
 }
 

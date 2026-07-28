@@ -8,13 +8,15 @@ Built for a single user who wants terminal-grade information density at a glance
 
 - **Live prices** for US stocks and Indian NSE/BSE listings, including pre-market and post-market state, refreshed on a market-hours-aware schedule (fast during regular trading, slower when markets are closed).
 - **Financial news** merged from 5 sources (MarketWatch, CNBC, Economic Times, Livemint, Business Standard), filterable by US/India. Headlines about stocks you hold or watch are highlighted, with a **★ MINE** filter to show only those.
-- **Portfolio tracking** — add holdings by ticker + quantity, with either an average buy price or a total amount invested. See live position value, unrealized P&L, and day change, with separate USD and INR totals.
+- **Portfolio tracking** — add holdings by ticker + quantity, with either an average buy price or a total amount invested. See live position value, unrealized P&L, and day change, with separate USD and INR totals. An ALL/US/INDIA filter narrows the table (and its footer totals) to one market at a time. Adding a symbol you already hold merges into the existing position instead of creating a duplicate row.
+- **Import from screenshot** — drop in up to 10 portfolio screenshots at once; each is read independently via OpenAI vision into an editable review table (with a live warning when a row would merge into an existing holding) before you bulk-add.
 - **Watchlist** for symbols you track but don't own.
 - **Symbol search / autocomplete** — find a stock by ticker *or* company name; the dropdown shows name + exchange so you don't have to guess the exact symbol.
-- **Stock detail panel** — click any symbol (portfolio, watchlist, or ticker tape) for a price-history chart (1D/1M/6M), day/52-week ranges, volume, market cap, P/E, EPS, quarterly-earnings bars, and next-earnings / dividend dates.
+- **Stock detail panel** — click any symbol (portfolio or watchlist) for a price-history chart (1D/1M/6M), day/52-week ranges, volume, market cap, P/E, EPS, quarterly-earnings bars, and next-earnings / dividend dates.
 - **Trade Calls (advisory F&O signals)** — a CALLS view with advisory trade signals for Indian F&O instruments (NIFTY, BANKNIFTY, and popular single stocks) using three algorithmic strategies (ORB daily proxy, RSI(2) dips, EMA-Trend follow). Each call shows entry price, stop, target, confidence, and live current price. **Advisory only** — no orders placed.
+- **Telegram bot** — get pinged on your phone the moment a new trade call appears (with the full reasoning), plus `/portfolio`, `/calls`, `/add`, `/remove` commands. Locked to one paired chat; only runs while the app is running.
 - **Auto-launch at login** on Windows and macOS, minimizes to the system tray instead of quitting.
-- **Modern dark dashboard UI** — the "Clean Desk" look: cool neutral layered surfaces, floating rounded cards, a single azure accent, tabular monospace numerals, and a scrolling ticker tape. Serious and dense, not a generic template.
+- **Modern dark dashboard UI** — the "Clean Desk" look: cool neutral layered surfaces, floating rounded cards, a single azure accent, and tabular monospace numerals. Serious and dense, not a generic template.
 - Stale-data indicators, keyboard shortcuts (`N` add holding, `R` refresh now, `Esc` close modal), and empty states.
 
 ## Trade Calls (Advisory Signals)

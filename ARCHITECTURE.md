@@ -104,6 +104,10 @@ Holding { id, symbol, exchange: NSE|BSE|US, yahooSymbol,
 - Persisted at `userData/portfolio.json`; add/remove updates scheduler's symbol subscriptions.
 - Native currency per row (USD/INR) + per-currency subtotals; FX-normalized grand total is a later nice-to-have.
 - Watchlist: same file, symbol-only list, no quantity, feeds same poller.
+- **No duplicate symbol+exchange rows, ever**: `portfolioStore.add` looks up the existing holding by
+  `yahooSymbol` first; if found, it folds the new quantity/cost into it (weighted-average `avgBuyPrice`)
+  and returns `{ merged: true }` instead of creating a second row. Applies uniformly to the Add Holding
+  form, screenshot import, and the Telegram bot's `/add`.
 
 ## UI Screens
 
@@ -120,22 +124,49 @@ for display/body, Cascadia Mono for numeric data — no bundled/CDN font files; 
 `default-src 'self'`, with `script-src 'self'` relaxed to also allow
 `'unsafe-inline' 'unsafe-eval'` **in dev only** via a `transformIndexHtml` plugin in `electron.vite.config.ts`,
 since Vite's dev server injects an inline React-Refresh/HMR script the strict policy would otherwise block —
-blanking the dev window; the packaged build keeps the strict policy). Signature element: `TickerTape`, a
-scrolling marquee of every tracked symbol — the one deliberately animated flourish, pauses on hover, respects
-`prefers-reduced-motion`. Layout: `TickerTape` → `MarketStatusBar` → a 2-column grid (portfolio+watchlist
-stacked left as floating cards, news right), real 12px spacing between cards (the original hairline-divider
-grid was replaced in the Clean Desk revamp).
+blanking the dev window; the packaged build keeps the strict policy). Layout: `MarketStatusBar` at
+top, then a 2-column grid (portfolio+watchlist stacked left as floating cards, news right), real 12px
+spacing between cards (the original hairline-divider grid was replaced in the Clean Desk revamp). The
+scrolling `TickerTape` marquee from the original revamp was removed post-launch — the Portfolio Table's
+own market filter (below) covers the same "what am I holding" glance without a second animated element.
 1. Market Status Bar — US + NSE/BSE session badges, ET/IST clocks, live/stale indicator, refresh + settings entry points.
-2. Portfolio Table — price, day change, value, P&L, sortable, per-currency (USD/INR) footer totals.
+2. Portfolio Table — price, day change, value, P&L, sortable, per-currency (USD/INR) footer totals. ALL/US/INDIA pill filter (INDIA = NSE+BSE combined) narrows both the rows and the footer subtotals — filtering is client-side over the same `holdings` the store already has, no new IPC.
 3. Watchlist Table — same price cells, no P&L, own inline add-symbol form.
-4. News Feed — region filter (All/US/India) + a **★ MINE** toggle; headlines mentioning a held/watched ticker or company name are highlighted (amber rail + chip). Opens externally via `shell:openExternal`; no second ticker (TickerTape already owns that role).
+4. News Feed — region filter (All/US/India) + a **★ MINE** toggle; headlines mentioning a held/watched ticker or company name are highlighted (amber rail + chip). Opens externally via `shell:openExternal`.
 5. Add/Edit Stock modal — symbol+exchange (immutable once created), qty, avg price/amount toggle, optional date/note; only basic required-field checks client-side, main's `portfolioStore.ts` validation errors surface verbatim.
-6. Settings modal — launch-at-login toggle, refresh-now, preferred-currency (local-only via `localStorage`, orders the footer totals — no FX conversion, per Portfolio Model above).
-7. Stock Detail modal — click any symbol (portfolio/watchlist/ticker) → `stock:detail` (`stockDetailService.ts`): price-history chart (1D/1M/6M, inline SVG) + day/52-week ranges/volume from the v8 chart endpoint (reliable), plus best-effort market cap / P/E / EPS / quarterly-earnings bars / next-earnings + dividend dates from the crumb-authed v10 `quoteSummary` (brittle — degrades to an "unavailable" note, chart still renders).
-8. Calls View — top-level dashboard tab (CALLS, alongside DASHBOARD; toggle via `C` key or click MarketStatusBar tab). Dense 10-column table: Instrument, Strategy badge, Side, Status, Entry, Stop, Target, Current/Δ, R:R, Confidence. Click-to-expand rows show strategy rationale (entry condition, confirmation checks) and a CSS range visual (entry→stop→target as colored zones, live-price marker). Regime banner at top with ambient pulse-speed dot whose animation speed encodes VIX regime (PANIC→fast, NORMAL→slow). Pill filters (Strategy / Side / Instrument Type) for sorting. Always-visible "advisory only" disclaimer. Loading skeleton, empty state, and stale-data indicators.
+6. Import Screenshot modal — up to 10 portfolio screenshots at once (thumbnail grid, drag/click/paste all append), each parsed independently via `aiService.ts`'s OpenAI vision call (`Promise.allSettled` — one bad screenshot doesn't block the rest) into a single editable review table before bulk-adding. Rows that match an existing holding or an earlier row in the same batch (same symbol+exchange) show a live "will merge, not duplicate" notice, since `portfolioStore.add` folds duplicates together rather than creating a second row (see Portfolio Model above).
+7. Settings modal — launch-at-login toggle, refresh-now, preferred-currency (local-only via `localStorage`, orders the footer totals — no FX conversion, per Portfolio Model above), OpenAI API key, Telegram bot config (see Telegram Bot section below).
+8. Stock Detail modal — click any symbol (portfolio/watchlist/ticker) → `stock:detail` (`stockDetailService.ts`): price-history chart (1D/1M/6M, inline SVG) + day/52-week ranges/volume from the v8 chart endpoint (reliable), plus best-effort market cap / P/E / EPS / quarterly-earnings bars / next-earnings + dividend dates from the crumb-authed v10 `quoteSummary` (brittle — degrades to an "unavailable" note, chart still renders).
+9. Calls View — top-level dashboard tab (CALLS, alongside DASHBOARD; toggle via `C` key or click MarketStatusBar tab). Dense 10-column table: Instrument, Strategy badge, Side, Status, Entry, Stop, Target, Current/Δ, R:R, Confidence. Click-to-expand rows show strategy rationale (entry condition, confirmation checks) and a CSS range visual (entry→stop→target as colored zones, live-price marker). Regime banner at top with ambient pulse-speed dot whose animation speed encodes VIX regime (PANIC→fast, NORMAL→slow). Pill filters (Strategy / Side / Instrument Type) for sorting. Always-visible "advisory only" disclaimer. Loading skeleton, empty state, and stale-data indicators.
 
 Shared `common/PriceCell` (color, sign, PRE/POST badge, stale dimming) used in both tables. A few
 keyboard shortcuts for a dense terminal app: `N` opens Add Holding, `R` refreshes now, `Escape` closes whichever modal is open (ignored while typing in a field, a modal is already open, or a modifier key is held, so OS/browser shortcuts stay intact), `C` toggles between DASHBOARD and CALLS views.
+
+## Telegram Bot
+
+`services/telegramService.ts` long-polls the Bot API (`getUpdates`/`sendMessage`, raw `fetch`,
+no SDK — same convention as `aiService.ts`'s OpenAI call) from inside the main process. It only
+runs while this app is running — no separate server, no webhook, no inbound port.
+
+- **Alerts**: subscribes to `callsService.ts`'s `callsEvents`; on a genuinely new F&O call it
+  sends a message with the full rationale. Dedup key is `strategy|yahooSymbol|side|entry`, **not**
+  `call.id` (`id` embeds the recompute timestamp and would churn every poll). A `bootstrapped` flag
+  in `telegramStore.ts` absorbs the cached last-good snapshot `callsService` re-emits on launch
+  without alerting, so restarting the app doesn't blast every existing call.
+- **Commands**: `/portfolio`, `/calls [n]`, `/status`, `/add <SYMBOL> <NSE|BSE|US> <QTY> <AVG_PRICE>`,
+  `/remove <id|SYMBOL>` — mutations call `portfolioStore.ts` directly (same functions the renderer's
+  IPC handlers use) and emit `portfolio:changed`, which `ipc.ts` wires to the same
+  `resyncScheduler()` + `broadcastPortfolio()` a renderer-driven mutation gets.
+- **Access control**: locked to a single paired chat (`settingsStore.ts`'s `telegramChatId`),
+  claimed via a one-time `/start <code>` pairing code (`telegramStore.ts`) rather than "first chat
+  to message us wins". Any other chat is silently dropped — no reply, no error.
+- **Settings**: bot token / enabled toggle live in `settingsStore.ts`'s `settings.json`, same
+  plaintext-local trust model as `openaiApiKey`. Configured from the Settings modal (token, enable,
+  live status, TEST, UNLINK).
+- **Limitation (by design)**: alerts and commands only work while the app process is running —
+  closing the app or sleeping the machine means no alerts and no bot responses until it's running
+  again. See `tasks/plan-telegram-bot.md` for the full design and `tasks/telegram-bot-overview.md`
+  for a plain-language explanation of this tradeoff.
 
 ## Packaging (Phase E)
 
