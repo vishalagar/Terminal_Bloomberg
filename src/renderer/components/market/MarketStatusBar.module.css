@@ -36,7 +36,7 @@
 .phase {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
+  min-height: 24px;
   font-weight: 700;
   font-size: var(--text-sm);
   letter-spacing: 0.04em;
@@ -94,12 +94,12 @@
 
 .settingsButton {
   composes: iconBtn from '../../styles/controls.module.css';
-  font-size: 20px;
+  font-size: 16px;
 }
 
 .navDivider {
   width: 1px;
-  height: 24px;
+  height: 20px;
   background: var(--line);
 }
 

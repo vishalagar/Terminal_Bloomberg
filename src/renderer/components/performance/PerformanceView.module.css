@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 96px 24px;
+  padding: var(--space-9) var(--space-6);
   color: var(--text-tertiary);
   font-size: var(--text-md);
   text-align: center;

@@ -40,8 +40,8 @@
 
 .item {
   display: block;
-  min-height: 76px;
-  padding: 16px 20px;
+  min-height: 0;
+  padding: var(--space-4) var(--pad-card-x);
   border-bottom: 1px solid var(--line);
   text-decoration: none;
   color: var(--text-primary);
@@ -97,7 +97,7 @@
 }
 
 .headline {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   line-height: var(--leading-body);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -106,8 +106,8 @@
 }
 
 .empty {
-  padding: var(--space-6) 24px;
+  padding: var(--space-6) var(--pad-card-x);
   color: var(--text-tertiary);
   font-family: var(--font-mono);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
 }

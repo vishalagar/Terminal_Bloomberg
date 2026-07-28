@@ -178,7 +178,7 @@ export function PerformanceView(): JSX.Element {
           <div className={styles.chartCard}>
             <LineChart
               points={chartPoints}
-              height={340}
+              height="var(--chart-h-lg)"
               formatValue={(v) => moneyPlain(v, series.currency)}
               formatTime={fmtChartTime}
               onSelectionChange={setSelection}

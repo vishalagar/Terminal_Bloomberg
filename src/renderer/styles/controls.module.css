@@ -76,7 +76,7 @@
   border: 1px solid transparent;
   background: none;
   color: var(--text-secondary);
-  font-size: 18px;
+  font-size: 15px;
   flex-shrink: 0;
 }
 .iconBtn:hover {
@@ -87,7 +87,7 @@
 .iconBtnSm {
   width: var(--icon-btn-sm);
   height: var(--icon-btn-sm);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .input,
@@ -140,7 +140,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  min-height: 64px;
+  min-height: var(--card-head-h);
   padding: var(--pad-card-y) var(--pad-card-x);
   border-bottom: 1px solid var(--line);
 }

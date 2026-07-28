@@ -13,7 +13,7 @@
   min-height: 0;
   overflow-y: auto;
   background: var(--bg-void);
-  padding: var(--space-7) var(--gutter-app) var(--space-9);
+  padding: var(--gap-section) var(--gutter-app) var(--space-7);
 }
 
 .page {
@@ -26,13 +26,13 @@
 
 .hero {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: var(--gap-panel);
 }
 
 .main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 420px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
   gap: var(--gap-panel);
 }
 
@@ -50,14 +50,14 @@
   max-height: 70vh;
 }
 .left > .panelSurface:last-child {
-  min-height: 320px;
-  max-height: 50vh;
+  min-height: 220px;
+  max-height: 46vh;
 }
 
 .main > .panelSurface {
   position: sticky;
-  top: var(--space-7);
-  max-height: calc(100vh - var(--head-h) - var(--space-9));
+  top: var(--gap-section);
+  max-height: calc(100vh - var(--head-h) - var(--gap-section) - var(--space-6));
 }
 
 .panelSurface {
@@ -72,7 +72,7 @@
   min-height: 0;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1080px) {
   .main {
     grid-template-columns: 1fr;
   }

@@ -147,7 +147,7 @@ export function StockDetailModal({ yahooSymbol, onClose }: { yahooSymbol: string
             key={range}
             points={detail.points.map((p) => ({ t: p.t, value: p.price }))}
             up={up}
-            height={300}
+            height="var(--chart-h)"
             formatValue={(v) => fmtPrice(v, detail.currency)}
             formatTime={fmtChartTime}
             ariaLabel="Price history"

@@ -1,7 +1,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  min-width: 420px;
+  min-width: 380px;
   font-family: var(--font-mono);
 }
 
@@ -10,8 +10,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 76px;
-  padding: 20px 0;
+  min-height: 0;
+  padding: var(--space-4) 0;
   border-bottom: 1px solid var(--line);
 }
 .row:first-child {
@@ -28,7 +28,7 @@
 }
 
 .labelTitle {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   color: var(--text-primary);
 }
 
@@ -41,8 +41,8 @@
 
 .toggle {
   position: relative;
-  width: 52px;
-  height: 30px;
+  width: 44px;
+  height: 26px;
   background: var(--bg-inset);
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -53,8 +53,8 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: var(--text-tertiary);
   transition:
@@ -66,7 +66,7 @@
   background: var(--accent-soft);
 }
 .toggleOn::after {
-  transform: translateX(22px);
+  transform: translateX(18px);
   background: var(--accent);
 }
 

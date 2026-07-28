@@ -56,20 +56,23 @@
   --font-body: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
   --font-mono: 'Cascadia Mono', 'Cascadia Code', ui-monospace, Consolas, 'Roboto Mono', monospace;
 
-  /* Type scale — "spacious" retune (2026-07-28). These tokens were previously
-     defined but referenced nowhere in the renderer (every component hardcoded
-     its own px values), so this is a free upward retune, not a breaking change. */
-  --text-2xs: 10px;
-  --text-xs: 11px;
-  --text-sm: 12px;
-  --text-base: 14px; /* default body + all control labels */
-  --text-md: 15px;
-  --text-lg: 17px;
-  --text-xl: 22px;
-  --text-2xl: 30px;
-  --text-3xl: 40px; /* NEW — hero KPI value (Performance/dashboard) */
+  /* Type scale — "compact comfortable" (2026-07-28, second pass).
+     The first pass overshot: 14px base + 44px controls made a 1366x768 or
+     1440x900 laptop scroll for everything. This tier sits between the original
+     9–12px CRT scale and that overshoot — still comfortably clickable, but a
+     full dashboard fits one screen again. Shrinks further at small viewports
+     (see the media queries at the bottom of this file). */
+  --text-2xs: 9px;
+  --text-xs: 10px;
+  --text-sm: 11px;
+  --text-base: 13px; /* default body + all control labels */
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 19px;
+  --text-2xl: 24px;
+  --text-3xl: 30px; /* hero KPI value (Performance/dashboard) */
   --leading-tight: 1.25;
-  --leading-body: 1.5;
+  --leading-body: 1.45;
 
   /* Spacing scale — extended past --space-7 for page-level rhythm */
   --space-1: 2px;
@@ -83,46 +86,52 @@
   --space-9: 48px;
   --space-10: 64px;
 
-  /* Semantic layout tokens (NEW) — the spacious page rhythm */
-  --gutter-app: var(--space-6); /* page side padding, was 12px hardcoded */
-  --gap-panel: var(--space-6); /* between top-level cards */
-  --gap-section: var(--space-7); /* between page sections (hero / grid) */
-  --pad-card: var(--space-6); /* card body padding */
-  --pad-card-x: var(--space-6);
-  --pad-card-y: var(--space-5);
-  --pad-modal: var(--space-7); /* modal body padding */
+  /* Semantic layout tokens — page rhythm */
+  --gutter-app: var(--space-5); /* page side padding */
+  --gap-panel: var(--space-5); /* between top-level cards */
+  --gap-section: var(--space-6); /* between page sections (hero / grid) */
+  --pad-card: var(--space-5); /* card body padding */
+  --pad-card-x: var(--space-5);
+  --pad-card-y: var(--space-4);
+  --pad-modal: var(--space-6); /* modal body padding */
+  --card-head-h: 52px; /* card header strip */
   --content-max: 1560px;
 
-  /* Control size tier (NEW) — the actual "buttons are too small" fix.
-     Nothing interactive should render below --control-h-sm / --text-base,
-     with one documented exception (ImportScreenshotModal's thumbnail remove). */
-  --control-h-sm: 36px;
-  --control-h: 44px;
-  --control-h-lg: 52px;
-  --control-px-sm: 12px;
-  --control-px: 16px;
-  --control-px-lg: 22px;
+  /* Control size tier — comfortably clickable without eating the viewport.
+     Floor: nothing interactive below --control-h-sm (30px) or --text-sm.
+     One documented exception: ImportScreenshotModal's thumbnail remove. */
+  --control-h-sm: 30px;
+  --control-h: 36px;
+  --control-h-lg: 42px;
+  --control-px-sm: 10px;
+  --control-px: 14px;
+  --control-px-lg: 18px;
   --control-font: var(--text-base);
   --control-font-sm: var(--text-sm);
   --control-weight: 600;
   --control-gap: var(--space-3);
-  --icon-btn-sm: 36px;
-  --icon-btn: 44px;
-  --tap-min: 36px;
-  --row-h: 56px; /* table body row height (was ~28px) */
-  --row-h-compact: 44px; /* watchlist/news dense lists */
-  --head-h: 60px; /* MarketStatusBar (was 44px) */
+  --icon-btn-sm: 28px;
+  --icon-btn: 34px;
+  --tap-min: 30px;
+  --row-h: 40px; /* table body row height */
+  --row-h-compact: 32px; /* watchlist/news dense lists */
+  --th-h: 34px; /* table header row */
+  --head-h: 48px; /* MarketStatusBar */
 
-  /* Radii — one step softer across the board */
-  --radius-sm: 8px; /* badges, pills, chips, small buttons, tabs, inputs */
-  --radius: 12px; /* cards, panels, chart canvas, dropdowns */
-  --radius-lg: 20px; /* modal panel, top-level cards */
+  /* Radii */
+  --radius-sm: 6px; /* badges, pills, chips, small buttons, tabs, inputs */
+  --radius: 10px; /* cards, panels, chart canvas, dropdowns */
+  --radius-lg: 14px; /* modal panel, top-level cards */
   --radius-pill: 999px; /* scrollbar thumb, fully-round switches */
 
-  /* Modal widths (NEW) */
-  --modal-w-sm: 480px;
-  --modal-w-md: 680px;
-  --modal-w-lg: 900px;
+  /* Modal widths */
+  --modal-w-sm: 440px;
+  --modal-w-md: 620px;
+  --modal-w-lg: 860px;
+
+  /* Chart heights (viewport-scaled at the bottom of this file) */
+  --chart-h: 220px;
+  --chart-h-lg: 260px;
 
   /* NEW — elevation, since sharp CRT panels had none */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -167,4 +176,75 @@
   --shadow-sm: 0 1px 2px rgba(20, 24, 32, 0.08);
   --shadow-md: 0 6px 20px rgba(20, 24, 32, 0.1);
   --shadow-lg: 0 16px 48px rgba(20, 24, 32, 0.14);
+}
+
+/**
+ * Viewport tiers. Every size in the app resolves through the tokens above, so
+ * overriding them here rescales the entire UI — no per-component media query
+ * needed. Height matters more than width for this app (the dashboard is a
+ * vertical stack), hence the max-height rules.
+ *
+ * 1440x900 and 1366x768 laptops land in these tiers with ~85px of browser/OS
+ * chrome subtracted, which is why the breakpoints are 900px/800px, not 768px.
+ */
+@media (max-height: 900px), (max-width: 1500px) {
+  :root {
+    --text-lg: 15px;
+    --text-xl: 18px;
+    --text-2xl: 21px;
+    --text-3xl: 26px;
+
+    --gutter-app: var(--space-4);
+    --gap-panel: var(--space-4);
+    --gap-section: var(--space-5);
+    --pad-card: var(--space-4);
+    --pad-card-x: var(--space-4);
+    --pad-card-y: var(--space-3);
+    --pad-modal: var(--space-5);
+    --card-head-h: 46px;
+
+    --control-h-sm: 28px;
+    --control-h: 32px;
+    --control-h-lg: 38px;
+    --icon-btn: 30px;
+    --row-h: 36px;
+    --row-h-compact: 30px;
+    --th-h: 30px;
+    --head-h: 44px;
+
+    --chart-h: 190px;
+    --chart-h-lg: 220px;
+  }
+}
+
+/* Genuinely small laptops (1366x768 and down) — tightest legible tier. */
+@media (max-height: 800px) {
+  :root {
+    --text-base: 12px;
+    --text-md: 13px;
+    --text-lg: 14px;
+    --text-xl: 17px;
+    --text-2xl: 20px;
+    --text-3xl: 24px;
+
+    --gutter-app: var(--space-3);
+    --gap-panel: var(--space-3);
+    --gap-section: var(--space-4);
+    --pad-card-x: var(--space-4);
+    --pad-card-y: var(--space-3);
+    --card-head-h: 42px;
+
+    --control-h-sm: 26px;
+    --control-h: 30px;
+    --control-h-lg: 34px;
+    --icon-btn: 28px;
+    --icon-btn-sm: 26px;
+    --row-h: 32px;
+    --row-h-compact: 28px;
+    --th-h: 28px;
+    --head-h: 40px;
+
+    --chart-h: 165px;
+    --chart-h-lg: 190px;
+  }
 }

@@ -25,7 +25,8 @@ interface LineChartProps {
   points: LineChartPoint[]
   /** Defaults to up/down by net direction (last vs first point). */
   up?: boolean
-  height?: number
+  /** Any CSS length — pass a token (`var(--chart-h)`) so it rescales per viewport tier. */
+  height?: string
   formatValue: (v: number) => string
   formatTime: (t: number) => string
   onSelectionChange?: (selection: LineChartSelection | null) => void
@@ -37,7 +38,7 @@ interface LineChartProps {
 export function LineChart({
   points,
   up,
-  height = 240,
+  height = 'var(--chart-h)',
   formatValue,
   formatTime,
   onSelectionChange,
@@ -55,8 +56,10 @@ export function LineChart({
     return <div className={styles.empty}>{emptyLabel}</div>
   }
 
+  // viewBox geometry only — the SVG is preserveAspectRatio="none", so the
+  // rendered height comes from CSS (`height` prop) and this stays constant.
   const W = 640
-  const H = height
+  const H = 240
   const pad = 6
   const values = points.map((p) => p.value)
   const min = Math.min(...values)
@@ -121,7 +124,7 @@ export function LineChart({
     <div
       ref={wrapRef}
       className={styles.wrap}
-      style={{ height: H }}
+      style={{ height }}
       onMouseMove={handleMouseMove}
       onMouseDown={handleMouseDown}
       onMouseUp={handleMouseUp}

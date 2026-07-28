@@ -113,42 +113,59 @@ Holding { id, symbol, exchange: NSE|BSE|US, yahooSymbol,
 
 No routing, three top-level views (DASHBOARD / PERFORMANCE / CALLS) switched via `MarketStatusBar`'s
 tabs. Built in Phase D via the `frontend-design` skill, modernized 2026-07-23 (the "Clean Desk" revamp
-— see `DESIGN_REVAMP.md`), then given a second, more aggressive "spacious" pass 2026-07-28 that's the
-subject of this section — same palette/accent system as Clean Desk, but a genuinely larger control-size
-tier and a scrolling page layout replacing the old fixed-100vh split.
+— see `DESIGN_REVAMP.md`), then resized twice on 2026-07-28: a "spacious" pass that fixed genuinely
+unclickable controls but overshot, and a corrective pass that settled on the current tier. Same
+palette/accent system as Clean Desk throughout — both passes were about *size*, not color.
 
-**Spacious tier (2026-07-28).** The Clean Desk revamp fixed the palette but never touched control size —
-`tokens.css`'s type/spacing scales were defined but referenced nowhere in the renderer, so every button/
-input/tab still hardcoded 1–6px padding and 9–12px fonts (worst offenders: `.rowButton` in the
-Portfolio/Watchlist tables at `1px 6px` padding, `Modal`'s close button at 22×22px). This pass:
-- Retuned the type scale upward (`--text-base` 12→14px, etc.) and added a **control size tier**
-  (`--control-h` 44px default, `--control-h-sm` 36px, `--control-h-lg` 52px, `--icon-btn` 44px) — the
-  actual fix, since no "comfortable" tier existed before. Nothing interactive renders below 36px/14px
-  except one documented exception (`ImportScreenshotModal`'s thumbnail-remove button, 32px, since it
-  floats over a 120px thumbnail rather than being a standalone control).
+**Sizing (2026-07-28, second pass — current).** The Clean Desk revamp never touched control size:
+`tokens.css`'s scales were defined but referenced nowhere, so every button/input/tab hardcoded 1–6px
+padding and 9–12px fonts (worst offenders: `.rowButton` at `1px 6px`, `Modal`'s close button at
+22×22px). The spacious pass overcorrected to a 44px/14px tier, which pushed a full dashboard past the
+fold on a 1366×768 or 1440×900 laptop. The tier that shipped sits between the two:
+
+| | CRT original | spacious (overshot) | current |
+|---|---|---|---|
+| `--text-base` | 12px | 14px | **13px** |
+| `--control-h` | ~20px | 44px | **36px** |
+| `--control-h-sm` | ~16px | 36px | **30px** |
+| `--row-h` | ~28px | 56px | **40px** |
+| `--head-h` | 44px | 60px | **48px** |
+| `--gutter-app` | 12px | 24px | **16px** |
+
+- **Every size in the app resolves through a token**, which is what makes the app *viewport-responsive*
+  without a single per-component media query: two `@media` blocks at the bottom of `tokens.css`
+  redefine the tier wholesale. `(max-height: 900px), (max-width: 1500px)` → controls 32px, rows 36px,
+  bar 44px, gutter 12px; `(max-height: 800px)` → body 12px, controls 30px, rows 32px, bar 40px, gutter
+  8px. The breakpoints are height-first (this is a vertically-stacked dashboard) and sit at 900/800px
+  rather than 900/768px because ~85px of OS + window chrome comes off the panel's advertised height.
+- Floor: nothing interactive renders below `--control-h-sm` (30px, 26px in the smallest tier) or
+  `--text-sm`, with one documented exception (`ImportScreenshotModal`'s thumbnail-remove button, 32px,
+  since it floats over a thumbnail rather than being a standalone control).
+- Chart heights are tokens too (`--chart-h`, `--chart-h-lg`), passed as CSS strings to `LineChart`'s
+  `height` prop rather than numbers — the SVG is `preserveAspectRatio="none"` over a fixed 640×240
+  viewBox, so its rendered height is pure CSS and rescales with the viewport tier for free.
 - New `styles/controls.module.css` — shared `.btn`/`.btnPrimary`/`.iconBtn`/`.input`/`.select`/`.pill`/
   `.card`/`.cardHeader` primitives, consumed via CSS-Modules `composes:` from every component's own
   `.module.css` (all `components/*` subfolders sit one level under `components/`, so the relative
-  import path — `../../styles/controls.module.css` — is uniform everywhere).
+  import path — `../../styles/controls.module.css` — is uniform everywhere). This is the other half of
+  what makes a global retune a token-only edit.
 - `AppShell` stopped dividing a fixed 100vh three ways (`.main` grid + `.left` grid) and became a
   **scrolling page** (`.scrollArea` → centered `.page`, `max-width: 1560px`) with intrinsically-sized
-  cards — the structural reason everything used to be cramped. A new hero KPI row (`StatTile`s off
+  cards — the structural reason everything used to be cramped. A hero KPI row (`StatTile`s off
   `portfolioStore`'s `totals`) sits above the portfolio/watchlist/news grid; News is `position: sticky`
-  in its own column so it stays visible while the left column scrolls. Collapses to one column under
-  1180px.
-- Radii softened one step (`--radius-sm` 6→8px, `--radius` 10→12px, `--radius-lg` 16→20px); modals
-  gained a `size?: 'sm'|'md'|'lg'` prop (`--modal-w-*` tokens) instead of each hardcoding its own
-  min-width, and their body now scrolls internally (header/footer stay pinned) rather than the whole
-  panel growing past the viewport.
+  in its own column (300–360px) so it stays visible while the left column scrolls. Collapses to one
+  column under 1080px.
+- Modals take a `size?: 'sm'|'md'|'lg'` prop (`--modal-w-*` tokens) instead of each hardcoding its own
+  min-width, and their body scrolls internally (header/footer stay pinned) rather than the whole panel
+  growing past the viewport.
 - Portfolio/Watchlist/Calls tables keep `<table>` (not card-rows) — deliberately: sortable multi-column
   numeric comparison is the point, and the density complaint was a row-height/control-size problem, not
-  a layout-type problem. Row height went from ~28px to `--row-h` 56px (44px for the compact Watchlist/
-  News lists).
+  a layout-type problem.
 - The scrolling `TickerTape` marquee from the original revamp was removed post-launch — the Portfolio
-  Table's market filter (below) and the new hero row cover the same "what am I holding" glance without a
+  Table's market filter (below) and the hero row cover the same "what am I holding" glance without a
   second animated element.
 
-1. Market Status Bar — 60px, US + NSE/BSE session badges, ET/IST clocks, live/stale indicator, refresh (44px) + settings (44×44 icon-only) entry points, and the three view tabs.
+1. Market Status Bar — `--head-h` (48px, 40px on small laptops), US + NSE/BSE session badges, ET/IST clocks, live/stale indicator, refresh + settings (icon-only) entry points, and the three view tabs.
 2. Portfolio Table — price, day change, value, P&L, sortable, per-currency (USD/INR) footer totals. ALL/US/INDIA pill filter (INDIA = NSE+BSE combined) narrows both the rows and the footer subtotals — filtering is client-side over the same `holdings` the store already has, no new IPC.
 3. Watchlist Table — same price cells, no P&L, own inline add-symbol form.
 4. News Feed — region filter (All/US/India) + a **★ MINE** toggle; headlines mentioning a held/watched ticker or company name are highlighted (amber rail + chip). Opens externally via `shell:openExternal`.

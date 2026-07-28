@@ -91,7 +91,7 @@
 }
 
 .empty {
-  padding: var(--space-6) 24px;
+  padding: var(--space-6) var(--pad-card-x);
   color: var(--text-tertiary);
   font-family: var(--font-mono);
   font-size: var(--text-md);

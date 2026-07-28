@@ -89,6 +89,26 @@ Three commits on top of the initial launch (`ea0ef67`), not yet merged to
   from the Stock Detail modal's original inline chart (no new dependency —
   still hand-rolled SVG).
 
+### UI — Size correction + responsive tiers (2026-07-28)
+The spacious pass below overshot: 44px controls, 56px table rows and 24px
+gutters meant a full dashboard no longer fit on a 1366×768 or 1440×900 laptop.
+Retuned down to a middle tier, and made the app genuinely responsive.
+- Sizes retuned: body font 14→13px, controls 44→36px, small controls 36→30px,
+  table rows 56→40px, table headers 48→34px, top bar 60→48px, card headers
+  64→52px, page gutters/card gaps 24→16px, hero KPI values 40→30px, news
+  sidebar 420→300–360px, radii one step tighter. Still roughly double the
+  original CRT sizes — the clickability fix stays, the bloat goes.
+- **Responsive for the first time.** Everything sizes off tokens, so two media
+  queries rescale the whole app with no per-component rules: `≤900px tall or
+  ≤1500px wide` (e.g. 1440×900) drops to 32px controls / 36px rows / 44px bar,
+  and `≤800px tall` (e.g. 1366×768) to 12px body / 30px controls / 32px rows /
+  40px bar. Chart heights scale with it too.
+- Tokenized the hardcoded values that had been bypassing the size tier and
+  were most of the actual bloat: news items and Settings rows pinned at 76px
+  min-height, the Calls regime banner at 80px, modal/card headers at 64px,
+  96px empty-state padding, 20–24px table cell padding, and fixed 300/340px
+  chart heights.
+
 ### UI — Spacious redesign (2026-07-28)
 A second, more aggressive pass on top of the Clean Desk revamp — this one
 targets control size and layout density rather than color/theme (buttons,

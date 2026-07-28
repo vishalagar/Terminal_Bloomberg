@@ -17,7 +17,7 @@ Built for a single user who wants terminal-grade information density at a glance
 - **Trade Calls (advisory F&O signals)** — a CALLS view with advisory trade signals for Indian F&O instruments (NIFTY, BANKNIFTY, and popular single stocks) using three algorithmic strategies (ORB daily proxy, RSI(2) dips, EMA-Trend follow). Each call shows entry price, stop, target, confidence, and live current price. **Advisory only** — no orders placed.
 - **Telegram bot** — get pinged on your phone the moment a new trade call appears (with the full reasoning), plus `/portfolio`, `/calls`, `/add`, `/remove` commands. Locked to one paired chat; only runs while the app is running.
 - **Auto-launch at login** on Windows and macOS, minimizes to the system tray instead of quitting.
-- **Modern dark dashboard UI** — the "Clean Desk" look with a spacious, comfortable control size: cool neutral layered surfaces, floating rounded cards, a single azure accent, tabular monospace numerals, and a scrolling dashboard page instead of a cramped fixed layout.
+- **Modern dark dashboard UI** — the "Clean Desk" look: cool neutral layered surfaces, floating rounded cards, a single azure accent, tabular monospace numerals, and a scrolling dashboard page instead of a cramped fixed layout. Controls are sized to be comfortably clickable but not bloated, and the whole UI rescales itself on smaller laptop screens (1440×900 and 1366×768 get progressively tighter tiers) so a full dashboard still fits on one screen.
 - Stale-data indicators, keyboard shortcuts (`N` add holding, `R` refresh now, `P` toggle performance, `C` toggle calls, `Esc` close modal), and empty states.
 
 ## Trade Calls (Advisory Signals)

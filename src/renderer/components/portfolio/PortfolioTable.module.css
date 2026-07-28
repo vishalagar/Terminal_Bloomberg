@@ -80,14 +80,14 @@
 .table th {
   position: sticky;
   top: 0;
-  height: 48px;
+  height: var(--th-h);
   background: var(--bg-panel);
   text-align: right;
   font-weight: 400;
   color: var(--text-tertiary);
   font-size: var(--text-xs);
   letter-spacing: 0.06em;
-  padding: 0 20px;
+  padding: 0 var(--pad-card-x);
   border-bottom: 1px solid var(--line);
   cursor: pointer;
   white-space: nowrap;
@@ -107,7 +107,7 @@
 
 .table td {
   height: var(--row-h);
-  padding: 0 20px;
+  padding: 0 var(--pad-card-x);
   text-align: right;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
@@ -125,12 +125,12 @@
   gap: 2px;
   background: none;
   border: none;
-  padding: 8px 0;
-  margin: -8px 0;
+  padding: 4px 0;
+  margin: -4px 0;
   cursor: pointer;
   text-align: left;
   font: inherit;
-  min-height: 44px;
+  min-height: var(--tap-min);
   justify-content: center;
 }
 .symbolCell:hover .symbol {
@@ -139,7 +139,7 @@
 
 .symbol {
   color: var(--text-primary);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   font-weight: 700;
 }
 
@@ -174,19 +174,19 @@
 }
 
 .empty {
-  padding: var(--space-9) var(--space-6);
+  padding: var(--space-7) var(--space-6);
   color: var(--text-tertiary);
   font-family: var(--font-mono);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   text-align: center;
 }
 
 .footer {
   display: flex;
   align-items: center;
-  min-height: 64px;
-  gap: 40px;
-  padding: 0 24px;
+  min-height: var(--card-head-h);
+  gap: var(--space-7);
+  padding: 0 var(--pad-card-x);
   border-top: 1px solid var(--line-bright);
   background: var(--bg-panel);
   font-family: var(--font-mono);
@@ -197,9 +197,9 @@
 .collapsedSummary {
   display: flex;
   align-items: center;
-  min-height: 64px;
-  gap: 40px;
-  padding: 0 24px;
+  min-height: var(--card-head-h);
+  gap: var(--space-7);
+  padding: 0 var(--pad-card-x);
   width: 100%;
   background: none;
   border: none;

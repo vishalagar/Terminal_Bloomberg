@@ -382,3 +382,34 @@ user-facing summary. Not folded into §1–§4 above since those describe a
 specific, already-shipped, already-verified pass — this addendum is the
 honest record that a second pass happened afterward, for a different reason
 (control size, not color).
+
+---
+
+## 6. Addendum — size correction (2026-07-28, same day as §5)
+
+§5's tier was too big. Verdict after using it: *"everything is too big, make it
+usable for all laptop screen sizes — my point was make it better and clickable,
+you made it all so big."* Fair — a 44px control tier with 56px table rows and
+24px gutters means a 1366×768 laptop scrolls for information that used to fit.
+The correction:
+
+- **Tier retuned down, not reverted**: `--text-base` 14→13px, `--control-h`
+  44→36px, `--control-h-sm` 36→30px, `--row-h` 56→40px, `--head-h` 60→48px,
+  `--gutter-app`/`--gap-panel` 24→16px, `--radius-lg` 20→14px. Still ~2× the
+  original CRT sizes — the clickability fix survives, the bloat doesn't.
+- **Genuinely responsive for the first time.** Two `@media` blocks at the
+  bottom of `tokens.css` redefine the whole tier: `(max-height: 900px),
+  (max-width: 1500px)` and `(max-height: 800px)`. Because §5 had already routed
+  every component through tokens + `controls.module.css`, this is a
+  ~60-line token-only change that rescales the entire app — no per-component
+  media query anywhere. That property is the main thing §5 bought, more than
+  any specific pixel value it picked.
+- **Hardcoded values that bypassed the tokens were the real bloat** and got
+  tokenized in the same pass: news item `min-height: 76px`, Settings row
+  `76px`, Calls regime banner `80px`, Modal/card headers `64px`,
+  `padding: 96px` empty states, `padding: 0 20–24px` table cells. Chart
+  heights moved from fixed numeric props (`300`/`340`) to `--chart-h` /
+  `--chart-h-lg` CSS strings.
+
+Exact before/after table lives in `ARCHITECTURE.md`'s "UI Screens → Sizing"
+section.

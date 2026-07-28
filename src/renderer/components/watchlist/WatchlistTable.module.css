@@ -42,7 +42,7 @@
   color: var(--down);
   font-family: var(--font-mono);
   font-size: var(--text-base);
-  padding: var(--space-2) 24px 0;
+  padding: var(--space-2) var(--pad-card-x) 0;
 }
 
 .scroll {
@@ -61,14 +61,14 @@
 .table th {
   position: sticky;
   top: 0;
-  height: 44px;
+  height: var(--th-h);
   background: var(--bg-panel);
   text-align: right;
   font-weight: 400;
   color: var(--text-tertiary);
   font-size: var(--text-xs);
   letter-spacing: 0.06em;
-  padding: 0 20px;
+  padding: 0 var(--pad-card-x);
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -79,7 +79,7 @@
 
 .table td {
   height: var(--row-h-compact);
-  padding: 0 20px;
+  padding: 0 var(--pad-card-x);
   text-align: right;
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
@@ -108,7 +108,7 @@
 
 .symbol {
   color: var(--text-primary);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   font-weight: 700;
 }
 
@@ -127,8 +127,8 @@
 }
 
 .empty {
-  padding: var(--space-6) 24px;
+  padding: var(--space-6) var(--pad-card-x);
   color: var(--text-tertiary);
   font-family: var(--font-mono);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
 }
