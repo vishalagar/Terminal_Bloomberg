@@ -89,7 +89,7 @@ export function AddStockModal({ holding, onClose }: AddStockModalProps): JSX.Ele
   }
 
   return (
-    <Modal title={isEdit ? 'EDIT HOLDING' : 'ADD HOLDING'} onClose={onClose}>
+    <Modal title={isEdit ? 'EDIT HOLDING' : 'ADD HOLDING'} onClose={onClose} size="sm">
       <form className={styles.form} onSubmit={(e) => void handleSubmit(e)}>
         <div className={styles.row}>
           <label className={styles.field}>

@@ -13,11 +13,12 @@ Built for a single user who wants terminal-grade information density at a glance
 - **Watchlist** for symbols you track but don't own.
 - **Symbol search / autocomplete** — find a stock by ticker *or* company name; the dropdown shows name + exchange so you don't have to guess the exact symbol.
 - **Stock detail panel** — click any symbol (portfolio or watchlist) for a price-history chart (1D/1M/6M), day/52-week ranges, volume, market cap, P/E, EPS, quarterly-earnings bars, and next-earnings / dividend dates.
+- **Portfolio Performance view** — a value-over-time chart for a preset range (1M–MAX) or a custom start date, with stats: time-weighted return %, value change, P&L over range, best/worst day, max drawdown, volatility, CAGR, and per-holding contributors. It's a reconstruction from each holding's current quantity and historical prices (no trade-by-trade ledger exists), and says so under the chart.
 - **Trade Calls (advisory F&O signals)** — a CALLS view with advisory trade signals for Indian F&O instruments (NIFTY, BANKNIFTY, and popular single stocks) using three algorithmic strategies (ORB daily proxy, RSI(2) dips, EMA-Trend follow). Each call shows entry price, stop, target, confidence, and live current price. **Advisory only** — no orders placed.
 - **Telegram bot** — get pinged on your phone the moment a new trade call appears (with the full reasoning), plus `/portfolio`, `/calls`, `/add`, `/remove` commands. Locked to one paired chat; only runs while the app is running.
 - **Auto-launch at login** on Windows and macOS, minimizes to the system tray instead of quitting.
-- **Modern dark dashboard UI** — the "Clean Desk" look: cool neutral layered surfaces, floating rounded cards, a single azure accent, and tabular monospace numerals. Serious and dense, not a generic template.
-- Stale-data indicators, keyboard shortcuts (`N` add holding, `R` refresh now, `Esc` close modal), and empty states.
+- **Modern dark dashboard UI** — the "Clean Desk" look with a spacious, comfortable control size: cool neutral layered surfaces, floating rounded cards, a single azure accent, tabular monospace numerals, and a scrolling dashboard page instead of a cramped fixed layout.
+- Stale-data indicators, keyboard shortcuts (`N` add holding, `R` refresh now, `P` toggle performance, `C` toggle calls, `Esc` close modal), and empty states.
 
 ## Trade Calls (Advisory Signals)
 

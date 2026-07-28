@@ -66,6 +66,55 @@ Three commits on top of the initial launch (`ea0ef67`), not yet merged to
   Portfolio Table's new market filter covers the same at-a-glance role
   without a second animated element competing with it.
 
+### Fixed (2026-07-28)
+- **ETF search gap** — BATS/Cboe-listed ETFs (e.g. `WQTM`) never showed up in
+  symbol search. Root cause: the US-exchange whitelist checked for a code
+  `'BATS'` that Yahoo's search endpoint never actually returns — the real
+  code is `'BTS'`. Fixed the whitelist (also added `'PNK'` for OTC).
+
+### Features — Portfolio Performance (2026-07-28)
+- **New PERFORMANCE tab** — a portfolio value-over-time chart (preset ranges
+  1M–MAX, plus a custom "from a particular date" range) with a full stats
+  panel: time-weighted return %, value change, P&L over range, best/worst
+  day, max drawdown, annualized volatility, CAGR, and per-holding
+  contributors. Drag-selecting a section of the chart recomputes every stat
+  for just that sub-range.
+- This is an **approximate reconstruction**, not a transaction ledger — there's
+  no persisted daily portfolio-value history anywhere and no reliable
+  purchase-date data, so it multiplies each holding's *current* quantity by
+  historical closes, counting a holding only from the date it was added. A
+  disclaimer under the chart says so. See `ARCHITECTURE.md`'s "Portfolio
+  Performance" section for the full accuracy tradeoffs.
+- Chart rendering is a new shared `common/LineChart` component, generalized
+  from the Stock Detail modal's original inline chart (no new dependency —
+  still hand-rolled SVG).
+
+### UI — Spacious redesign (2026-07-28)
+A second, more aggressive pass on top of the Clean Desk revamp — this one
+targets control size and layout density rather than color/theme (buttons,
+inputs, and tabs were still 1–6px padding / 9–12px font everywhere; the
+worst offenders were the Portfolio/Watchlist row-action buttons at effectively
+~16px tall, and Modal's 22×22px close button).
+- New control-size tier: 44px default control height, 36px small (row
+  actions, filter pills), 52px large (primary modal CTAs), 44×44px icon
+  buttons. Nothing interactive renders smaller than that except one
+  documented exception (the Import Screenshot thumbnail-remove button, which
+  sits on a 120px thumbnail).
+- Type scale retuned upward (14px default body/control font, was 12px);
+  radii softened one step; new shared `styles/controls.module.css` primitives
+  (`.btn`, `.input`, `.select`, `.pill`, `.card`, …) consumed via CSS-Modules
+  `composes:` everywhere, replacing ~8 near-duplicate hand-rolled button styles.
+- Dashboard is now a **scrolling page** instead of a fixed-100vh 3-way split
+  — the actual reason everything used to be cramped. A new hero KPI row
+  (total value, day change, P&L, position count) sits above the portfolio/
+  watchlist/news grid; the News card is sticky so it stays visible while the
+  left column scrolls.
+- Modals gained a `size` (sm/md/lg) prop and scroll internally (header/footer
+  pinned) instead of the whole panel growing past the viewport.
+- Tables (Portfolio/Watchlist/Calls) deliberately kept as `<table>`, not
+  card-rows — the density complaint was about control/row size, not layout
+  type; row height went from ~28px to 56px (44px for compact lists).
+
 ### UI — "Clean Desk" redesign (2026-07-23)
 Modernized the whole look away from the retro phosphor-CRT terminal feel.
 CSS/tokens only — no behavior change.

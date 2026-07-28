@@ -56,17 +56,22 @@
   --font-body: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
   --font-mono: 'Cascadia Mono', 'Cascadia Code', ui-monospace, Consolas, 'Roboto Mono', monospace;
 
-  /* NEW — type scale (use for anything touched; don't chase every existing hardcoded size) */
-  --text-2xs: 9px;
-  --text-xs: 10px;
-  --text-sm: 11px;
-  --text-base: 12px;
-  --text-md: 13px;
-  --text-lg: 15px;
-  --text-xl: 20px;
-  --text-2xl: 28px;
+  /* Type scale — "spacious" retune (2026-07-28). These tokens were previously
+     defined but referenced nowhere in the renderer (every component hardcoded
+     its own px values), so this is a free upward retune, not a breaking change. */
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px; /* default body + all control labels */
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 22px;
+  --text-2xl: 30px;
+  --text-3xl: 40px; /* NEW — hero KPI value (Performance/dashboard) */
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
 
-  /* NEW — spacing scale */
+  /* Spacing scale — extended past --space-7 for page-level rhythm */
   --space-1: 2px;
   --space-2: 4px;
   --space-3: 8px;
@@ -74,12 +79,50 @@
   --space-5: 16px;
   --space-6: 24px;
   --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
 
-  /* Radii — soft, layered by size of the thing being rounded */
-  --radius-sm: 6px; /* NEW — badges, pills, chips, small buttons, tabs, inputs */
-  --radius: 10px; /* cards, panels, chart canvas, dropdowns */
-  --radius-lg: 16px; /* NEW — modal panel, top-level cards */
-  --radius-pill: 999px; /* NEW — scrollbar thumb, fully-round switches */
+  /* Semantic layout tokens (NEW) — the spacious page rhythm */
+  --gutter-app: var(--space-6); /* page side padding, was 12px hardcoded */
+  --gap-panel: var(--space-6); /* between top-level cards */
+  --gap-section: var(--space-7); /* between page sections (hero / grid) */
+  --pad-card: var(--space-6); /* card body padding */
+  --pad-card-x: var(--space-6);
+  --pad-card-y: var(--space-5);
+  --pad-modal: var(--space-7); /* modal body padding */
+  --content-max: 1560px;
+
+  /* Control size tier (NEW) — the actual "buttons are too small" fix.
+     Nothing interactive should render below --control-h-sm / --text-base,
+     with one documented exception (ImportScreenshotModal's thumbnail remove). */
+  --control-h-sm: 36px;
+  --control-h: 44px;
+  --control-h-lg: 52px;
+  --control-px-sm: 12px;
+  --control-px: 16px;
+  --control-px-lg: 22px;
+  --control-font: var(--text-base);
+  --control-font-sm: var(--text-sm);
+  --control-weight: 600;
+  --control-gap: var(--space-3);
+  --icon-btn-sm: 36px;
+  --icon-btn: 44px;
+  --tap-min: 36px;
+  --row-h: 56px; /* table body row height (was ~28px) */
+  --row-h-compact: 44px; /* watchlist/news dense lists */
+  --head-h: 60px; /* MarketStatusBar (was 44px) */
+
+  /* Radii — one step softer across the board */
+  --radius-sm: 8px; /* badges, pills, chips, small buttons, tabs, inputs */
+  --radius: 12px; /* cards, panels, chart canvas, dropdowns */
+  --radius-lg: 20px; /* modal panel, top-level cards */
+  --radius-pill: 999px; /* scrollbar thumb, fully-round switches */
+
+  /* Modal widths (NEW) */
+  --modal-w-sm: 480px;
+  --modal-w-md: 680px;
+  --modal-w-lg: 900px;
 
   /* NEW — elevation, since sharp CRT panels had none */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);

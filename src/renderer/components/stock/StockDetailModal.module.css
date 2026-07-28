@@ -1,133 +1,64 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  min-width: 520px;
-  max-width: 640px;
+  gap: var(--space-5);
+  width: 100%;
 }
 
 .head {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-2);
 }
 .name {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
   letter-spacing: 0.03em;
 }
 .priceRow {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: var(--space-3);
 }
 .price {
   font-family: var(--font-mono);
-  font-size: 22px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   color: var(--text-primary);
 }
 .up {
   color: var(--up);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 .down {
   color: var(--down);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--text-md);
 }
 
 .rangeTabs {
   display: flex;
-  gap: 2px;
+  gap: var(--space-2);
 }
 .rangeTab {
-  background: none;
-  border: 1px solid var(--line);
-  color: var(--text-tertiary);
-  border-radius: var(--radius-sm);
-  padding: 3px 12px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-}
-.rangeTab:hover {
-  color: var(--text-secondary);
+  composes: pill from '../../styles/controls.module.css';
 }
 .rangeActive {
-  color: var(--accent);
-  border-color: var(--accent-dim);
-  background: var(--accent-soft);
+  composes: pillActive from '../../styles/controls.module.css';
 }
 
-.chartWrap {
-  position: relative;
-  width: 100%;
-  height: 180px;
-  cursor: crosshair;
-  user-select: none;
-}
-.chart {
-  width: 100%;
-  height: 180px;
-  display: block;
-  background: var(--bg-void);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-.chartTooltip {
-  position: absolute;
-  transform: translate(-50%, -130%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: 4px 7px;
-  background: var(--bg-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  pointer-events: none;
-  white-space: nowrap;
-  z-index: 1;
-}
-.chartTooltipPrice {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.chartTooltipTime {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  color: var(--text-tertiary);
-}
-.chartRangeLabel {
-  position: absolute;
-  top: 4px;
-  transform: translateX(-50%);
-  padding: 3px 8px;
-  background: var(--bg-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  pointer-events: none;
-  white-space: nowrap;
-  z-index: 1;
-}
 .chartEmpty {
-  height: 180px;
+  height: 300px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-tertiary);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-md);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
 }
 
 .statGrid {
@@ -142,65 +73,65 @@
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 14px;
+  gap: var(--space-2);
+  padding: 18px 20px;
   background: var(--bg-raised);
 }
 .statLabel {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
   color: var(--text-tertiary);
 }
 .statValue {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-lg);
   color: var(--text-primary);
 }
 
 .subLabel {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-xs);
   letter-spacing: 0.08em;
   color: var(--text-tertiary);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-3);
 }
 
 .events {
   border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: var(--space-4);
 }
 .eventRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: var(--space-3) var(--space-5);
 }
 .event {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 .event b {
   color: var(--text-tertiary);
   font-weight: 400;
-  margin-right: 4px;
+  margin-right: var(--space-2);
 }
 
 .earnings {
   border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: var(--space-4);
 }
 .bars {
   display: flex;
-  gap: 14px;
-  height: 90px;
+  gap: 20px;
+  height: 130px;
   align-items: flex-end;
 }
 .barGroup {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   flex: 1;
   height: 100%;
   justify-content: flex-end;
@@ -208,14 +139,14 @@
 .barPair {
   display: flex;
   align-items: flex-end;
-  gap: 3px;
+  gap: var(--space-1);
   height: 100%;
   width: 100%;
   justify-content: center;
 }
 .bar {
-  width: 16px;
-  border-radius: 3px 3px 0 0;
+  width: 24px;
+  border-radius: 4px 4px 0 0;
 }
 .barUp {
   background: var(--up);
@@ -224,22 +155,22 @@
   background: var(--down);
 }
 .barEst {
-  width: 10px;
+  width: 15px;
   background: var(--text-tertiary);
   opacity: 0.5;
-  border-radius: 3px 3px 0 0;
+  border-radius: 4px 4px 0 0;
 }
 .barLabel {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
 }
 
 .note {
   font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
   color: var(--text-tertiary);
   border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: var(--space-4);
 }

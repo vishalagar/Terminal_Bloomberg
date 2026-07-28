@@ -1,41 +1,46 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 0 20px;
-  height: 44px;
+  gap: var(--space-6);
+  padding: 0 var(--gutter-app);
+  height: var(--head-h);
   background: var(--bg-panel);
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-base);
   flex-shrink: 0;
 }
 
 .wordmark {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--text-xl);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--accent);
-  margin-right: 4px;
+  margin-right: var(--space-2);
 }
 
 .session {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: var(--space-2);
   color: var(--text-secondary);
 }
 
 .market {
   color: var(--text-tertiary);
   letter-spacing: 0.05em;
+  font-size: var(--text-sm);
 }
 
 .phase {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   font-weight: 700;
+  font-size: var(--text-sm);
   letter-spacing: 0.04em;
-  padding: 3px 8px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
 }
 
@@ -65,14 +70,14 @@
 .dataStatus {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
   letter-spacing: 0.04em;
 }
 
 .dot {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--up);
   box-shadow: 0 0 4px var(--up);
@@ -83,52 +88,43 @@
   animation: none;
 }
 
-.iconButton {
-  background: none;
-  border: 1px solid var(--line);
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  padding: 4px 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1;
+.refreshButton {
+  composes: btn btnGhost from '../../styles/controls.module.css';
 }
-.iconButton:hover {
-  border-color: var(--line-bright);
-  color: var(--text-primary);
-}
-.iconButton:disabled {
-  opacity: 0.5;
+
+.settingsButton {
+  composes: iconBtn from '../../styles/controls.module.css';
+  font-size: 20px;
 }
 
 .navDivider {
   width: 1px;
-  height: 16px;
+  height: 24px;
   background: var(--line);
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   font-family: var(--font-body);
 }
 
 .navTab {
-  padding: 4px 12px;
-  font-size: 11px;
+  composes: btn btnGhost from '../../styles/controls.module.css';
+  min-height: var(--control-h-sm);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-secondary);
-  background: transparent;
   border: none;
-  border-radius: var(--radius-sm);
+  background: transparent;
 }
 .navTab:hover {
   color: var(--text-primary);
+  border: none;
 }
 .navTabActive,
 .navTabActive:hover {
   background: var(--accent-soft);
   color: var(--accent);
+  border: none;
 }

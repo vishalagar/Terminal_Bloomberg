@@ -103,7 +103,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }): JSX.Element
   }
 
   return (
-    <Modal title="SETTINGS" onClose={onClose}>
+    <Modal title="SETTINGS" onClose={onClose} size="md">
       <div className={styles.list}>
         <div className={styles.row}>
           <span className={styles.label}>

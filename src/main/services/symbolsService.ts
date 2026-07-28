@@ -13,12 +13,16 @@ import { symbolFor } from './quotesService'
  * mapping the other well-known Yahoo US venue codes). Everything else
  * (other countries, instrument types besides equities/ETFs) is dropped —
  * this app only supports US/NSE/BSE equities and ETFs.
+ *
+ * Bug fix: BATS/Cboe-listed ETFs (e.g. `WQTM`) were silently dropped —
+ * Yahoo's real code for that venue is `BTS`, not `BATS` as originally
+ * (incorrectly) assumed. Confirmed live against the search endpoint.
  */
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
 
-const US_EXCHANGE_CODES = new Set(['NMS', 'NYQ', 'NGM', 'NCM', 'ASE', 'PCX', 'BATS'])
+const US_EXCHANGE_CODES = new Set(['NMS', 'NYQ', 'NGM', 'NCM', 'ASE', 'PCX', 'BTS', 'PNK'])
 
 interface YahooSearchQuote {
   symbol: string

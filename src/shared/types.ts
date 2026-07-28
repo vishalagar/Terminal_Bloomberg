@@ -328,6 +328,147 @@ export interface TelegramStatus {
   lastAlertAt: number | null
 }
 
+// ---------------------------------------------------------------------------
+// Portfolio performance (`portfolio:history`) — an APPROXIMATE reconstruction
+// of what the CURRENT portfolio would have been worth on each past date.
+// There is no persisted portfolio-value snapshot history and no lot-level
+// transaction ledger, and `Holding.purchaseDate` is unvalidated/often blank
+// (screenshot-imported holdings don't even have it), so this multiplies each
+// holding's CURRENT quantity by that day's close, counting a holding only
+// from its `createdAt` date onward — never `purchaseDate`. This is NOT a true
+// historical account of quantity changes over time. The UI shows this caveat
+// next to the chart. See `src/main/services/portfolioHistoryService.ts` and
+// `src/shared/performanceMath.ts`.
+// ---------------------------------------------------------------------------
+
+export type PerformanceRangePreset = '1M' | '3M' | '6M' | 'YTD' | '1Y' | '2Y' | '5Y' | 'MAX' | 'CUSTOM'
+
+/** Request shape of `portfolio:history`. */
+export interface PortfolioHistoryRequest {
+  preset: PerformanceRangePreset
+  /** Epoch ms, inclusive. Required when `preset === 'CUSTOM'`, ignored otherwise. */
+  startDate?: number
+  /** Epoch ms, inclusive. Defaults to now. */
+  endDate?: number
+  /** Bypass the in-memory daily-candle cache (manual refresh). */
+  force?: boolean
+}
+
+/** One day on the reconstructed portfolio value curve, for one currency bucket. */
+export interface PortfolioSeriesPoint {
+  /** Epoch ms of the session's daily bar (UTC-day aligned). */
+  t: number
+  /** Σ (quantity × that day's close) over holdings live on this date. */
+  value: number
+  /** Σ cost basis of the same holdings — nets "new money" out of returns. */
+  invested: number
+  holdingCount: number
+}
+
+/** A single dated day-move, used for best/worst day. */
+export interface PortfolioDayMove {
+  t: number
+  /** Flow-adjusted absolute move in the bucket's currency. */
+  changeAbs: number
+  /** Flow-adjusted percent move. */
+  changePercent: number
+}
+
+export interface PortfolioDrawdown {
+  /** Negative percent, e.g. -12.4. */
+  percent: number
+  peakT: number
+  troughT: number
+  peakValue: number
+  troughValue: number
+  /** Calendar days from peak to trough. */
+  durationDays: number
+  /** True when the series never recovered to the peak by the end of the range. */
+  ongoing: boolean
+}
+
+export interface PortfolioPerformanceStats {
+  startValue: number
+  endValue: number
+  /** endValue − startValue. Includes money added mid-range — shown as "Value change". */
+  valueChange: number
+  valueChangePercent: number
+  /** Change in unrealized P&L across the range — nets out added/removed cost basis. */
+  pnlChange: number
+  /** Cost basis added inside the range (holdings whose createdAt fell in it). */
+  netInvestedChange: number
+  /** Headline return: time-weighted, flow-adjusted, in percent. */
+  returnPercent: number
+  /** Annualized `returnPercent`; null when the range is under 180 days. */
+  cagrPercent: number | null
+  bestDay: PortfolioDayMove | null
+  worstDay: PortfolioDayMove | null
+  maxDrawdown: PortfolioDrawdown | null
+  /** Sample stdev of daily flow-adjusted returns, in percent. */
+  volatilityDailyPercent: number
+  /** volatilityDailyPercent × √252. */
+  volatilityAnnualizedPercent: number
+  highValue: number
+  highT: number
+  lowValue: number
+  lowT: number
+  tradingDays: number
+  positiveDays: number
+  negativeDays: number
+}
+
+/** Per-holding contribution over the range, within one currency bucket. */
+export interface PortfolioContributor {
+  symbol: string
+  exchange: Exchange
+  yahooSymbol: string
+  /** quantity × close on the first day this holding is counted in the range. */
+  startValue: number
+  /** quantity × close on the last day of the range. */
+  endValue: number
+  /** endValue − startValue, in the bucket's currency. */
+  contributionAbs: number
+  /** contributionAbs ÷ |bucket startValue| × 100 — share of the bucket's move. */
+  contributionPercent: number
+  /** The holding's own price return over its counted span, in percent. */
+  returnPercent: number
+  /** True when createdAt landed inside the range, so startValue is a partial-span entry. */
+  partial: boolean
+}
+
+/** One currency's reconstructed curve — USD and INR are never combined (no FX, per ARCHITECTURE.md). */
+export interface PortfolioCurrencySeries {
+  currency: 'USD' | 'INR'
+  points: PortfolioSeriesPoint[]
+  /** Null when fewer than 2 points survived the range. */
+  stats: PortfolioPerformanceStats | null
+  contributors: PortfolioContributor[]
+  /** yahooSymbols that contributed at least one point. */
+  symbols: string[]
+  /** True when the last point came from live quotes rather than a settled daily bar. */
+  endpointIsLive: boolean
+}
+
+/** Return shape of `portfolio:history`. Request/response only — no push channel, since a
+ *  historical curve for a user-chosen range has no "live" aspect the way quotes/calls do. */
+export interface PortfolioHistoryResponse {
+  /** Echo of what was asked for (epoch ms). */
+  requestedStart: number
+  requestedEnd: number
+  /** What data actually covered — may start later than requested (short history / late createdAt). */
+  effectiveStart: number | null
+  effectiveEnd: number | null
+  /** 0–2 entries; omitted entirely for a currency with no fetchable holdings. */
+  series: PortfolioCurrencySeries[]
+  /** Holdings whose daily history failed to fetch — the rest of the portfolio still renders. */
+  failedSymbols: { yahooSymbol: string; reason: string }[]
+  /** Holdings counted only from part of the range (createdAt after effectiveStart). */
+  partialSymbols: { yahooSymbol: string; from: number }[]
+  computedAt: number
+  /** Set only when the whole query failed (e.g. no holdings). */
+  error: string | null
+}
+
 /** Return payload of `stock:detail`. */
 export interface StockDetail {
   symbol: string

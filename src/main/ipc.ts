@@ -8,6 +8,7 @@ import type {
   MarketUpdatePayload,
   NewsItem,
   NewsUpdatePayload,
+  PortfolioHistoryRequest,
   Quote,
   QuotesUpdatePayload
 } from '@shared/types'
@@ -19,6 +20,7 @@ import * as cache from './services/cache'
 import * as portfolioStore from './store/portfolioStore'
 import { searchSymbols } from './services/symbolsService'
 import { fetchStockDetail } from './services/stockDetailService'
+import { getPortfolioHistory } from './services/portfolioHistoryService'
 import { parsePortfolioScreenshot } from './services/aiService'
 import { getAutoLaunch, setAutoLaunch } from './autolaunch'
 import { refreshTrayMenu } from './tray'
@@ -222,4 +224,6 @@ export function registerIpc(): void {
     unpairTelegram()
     return getTelegramStatus()
   })
+
+  ipcMain.handle('portfolio:history', (_event, req: PortfolioHistoryRequest) => getPortfolioHistory(req))
 }

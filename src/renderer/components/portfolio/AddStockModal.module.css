@@ -1,42 +1,32 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: 300px;
+  gap: var(--space-5);
   font-family: var(--font-mono);
 }
 
 .row {
   display: flex;
-  gap: 10px;
+  gap: var(--space-4);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-2);
   flex: 1;
 }
 
 .label {
-  font-size: 10px;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-tertiary);
 }
 
 .input,
 .select {
-  background: var(--bg-inset);
-  border: 1px solid var(--line);
-  color: var(--text-primary);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.input:focus,
-.select:focus {
-  border-color: var(--accent);
+  composes: input from '../../styles/controls.module.css';
 }
 .input:disabled,
 .select:disabled {
@@ -46,70 +36,41 @@
 
 .modeToggle {
   display: flex;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .modeButton {
+  composes: pill from '../../styles/controls.module.css';
   flex: 1;
+  justify-content: center;
+  border-radius: var(--radius);
   background: var(--bg-inset);
-  border: 1px solid var(--line);
-  color: var(--text-tertiary);
-  border-radius: var(--radius-sm);
-  padding: 5px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
 }
 .modeButtonActive {
-  color: var(--accent);
-  border-color: var(--accent-dim);
-  background: var(--accent-soft);
+  composes: pillActive from '../../styles/controls.module.css';
+  border-radius: var(--radius);
 }
 
 .error {
   color: var(--down);
-  font-size: 11px;
+  font-size: var(--text-base);
   background: var(--down-dim);
   border: 1px solid var(--down);
   border-radius: var(--radius);
-  padding: 6px 8px;
+  padding: var(--space-3) var(--space-4);
 }
 
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 4px;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .submitButton {
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: var(--text-on-accent);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-.submitButton:hover {
-  filter: brightness(1.1);
-}
-.submitButton:disabled {
-  opacity: 0.5;
+  composes: btn btnPrimary btnLg from '../../styles/controls.module.css';
 }
 
 .cancelButton {
-  background: none;
-  border: 1px solid var(--line);
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.cancelButton:hover {
-  border-color: var(--line-bright);
-  color: var(--text-primary);
+  composes: btn from '../../styles/controls.module.css';
 }

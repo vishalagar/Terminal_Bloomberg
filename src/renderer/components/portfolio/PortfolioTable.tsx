@@ -145,7 +145,7 @@ export function PortfolioTable({ onAdd, onImport, onEdit, onOpenDetail }: Portfo
         <button className={styles.addButton} onClick={onImport} title="Import holdings from a screenshot">
           IMPORT SCREENSHOT
         </button>
-        <button className={styles.addButton} onClick={onAdd} title="Add holding (N)">
+        <button className={styles.addButtonPrimary} onClick={onAdd} title="Add holding (N)">
           + ADD HOLDING
         </button>
       </div>

@@ -7,13 +7,19 @@ import styles from './MarketStatusBar.module.css'
  * Session badges + ET/IST clocks + a live/stale data indicator, plus the
  * refresh-now and settings entry points (ARCHITECTURE.md doesn't prescribe
  * where Settings lives; the status bar is the one element always on
- * screen, so its gear icon is the obvious place). It also hosts the two
- * top-level view tabs (DASHBOARD / CALLS), since it's the one chrome strip
- * shared across both views.
+ * screen, so its gear icon is the obvious place). It also hosts the
+ * top-level view tabs (DASHBOARD / PERFORMANCE / CALLS), since it's the one
+ * chrome strip shared across all views.
  */
 
-/** The two top-level views the app switches between. */
-export type AppView = 'DASHBOARD' | 'CALLS'
+/** The top-level views the app switches between. */
+export type AppView = 'DASHBOARD' | 'PERFORMANCE' | 'CALLS'
+
+const TABS: { view: AppView; label: string; hint: string }[] = [
+  { view: 'DASHBOARD', label: 'DASHBOARD', hint: '' },
+  { view: 'PERFORMANCE', label: 'PERFORMANCE', hint: ' (P)' },
+  { view: 'CALLS', label: 'CALLS', hint: ' (C)' }
+]
 
 const PHASE_CLASS: Record<MarketPhase, string> = {
   REGULAR: styles.phaseRegular,
@@ -52,18 +58,16 @@ export function MarketStatusBar({ view, onViewChange, onOpenSettings }: MarketSt
 
       <span className={styles.navDivider} />
       <nav className={styles.nav}>
-        <button
-          className={`${styles.navTab} ${view === 'DASHBOARD' ? styles.navTabActive : ''}`}
-          onClick={() => onViewChange('DASHBOARD')}
-        >
-          DASHBOARD
-        </button>
-        <button
-          className={`${styles.navTab} ${view === 'CALLS' ? styles.navTabActive : ''}`}
-          onClick={() => onViewChange('CALLS')}
-        >
-          CALLS
-        </button>
+        {TABS.map((tab) => (
+          <button
+            key={tab.view}
+            className={`${styles.navTab} ${view === tab.view ? styles.navTabActive : ''}`}
+            onClick={() => onViewChange(tab.view)}
+            title={`${tab.label}${tab.hint}`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </nav>
 
       {us && (
@@ -90,7 +94,7 @@ export function MarketStatusBar({ view, onViewChange, onOpenSettings }: MarketSt
       </span>
 
       <button
-        className={styles.iconButton}
+        className={styles.refreshButton}
         onClick={() => void refreshNow()}
         disabled={refreshing}
         title="Refresh now (R)"
@@ -98,8 +102,8 @@ export function MarketStatusBar({ view, onViewChange, onOpenSettings }: MarketSt
         {refreshing ? 'REFRESHING…' : 'REFRESH ⟳'}
       </button>
 
-      <button className={styles.iconButton} onClick={onOpenSettings}>
-        SETTINGS ⚙
+      <button className={styles.settingsButton} onClick={onOpenSettings} title="Settings" aria-label="Settings">
+        ⚙
       </button>
     </div>
   )

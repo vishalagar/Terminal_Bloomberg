@@ -13,17 +13,8 @@
 }
 
 .input {
-  background: var(--bg-inset);
-  border: 1px solid var(--line);
-  color: var(--text-primary);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  composes: input from '../../styles/controls.module.css';
   width: 100%;
-}
-.input:focus {
-  border-color: var(--accent);
 }
 .input:disabled {
   color: var(--text-tertiary);
@@ -32,34 +23,35 @@
 
 .dropdown {
   position: absolute;
-  top: calc(100% + 2px);
+  top: calc(100% + var(--space-2));
   left: 0;
   right: 0;
   z-index: 20;
-  background: var(--bg-raised);
+  background: var(--bg-elevated);
   border: 1px solid var(--line-bright);
-  border-radius: var(--radius);
-  max-height: 220px;
+  border-radius: var(--radius-lg);
+  max-height: 280px;
   overflow-y: auto;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-md);
 }
 
 .status {
-  padding: 8px;
+  padding: var(--space-4);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
 }
 
 .option {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-3);
   width: 100%;
+  min-height: 48px;
   background: none;
   border: none;
   border-bottom: 1px solid var(--line);
-  padding: 6px 8px;
+  padding: 0 var(--space-4);
   font-family: var(--font-mono);
   text-align: left;
   cursor: pointer;
@@ -69,19 +61,19 @@
 }
 .option:hover,
 .optionActive {
-  background: var(--bg-panel);
+  background: var(--bg-raised);
 }
 
 .optionSymbol {
   color: var(--text-primary);
   font-weight: 700;
-  font-size: 12px;
+  font-size: var(--text-base);
   flex-shrink: 0;
 }
 
 .optionName {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -93,7 +85,7 @@
   color: var(--accent);
   border: 1px solid var(--accent-dim);
   border-radius: var(--radius-sm);
-  padding: 1px 5px;
-  font-size: 9px;
+  padding: 2px 8px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.05em;
 }

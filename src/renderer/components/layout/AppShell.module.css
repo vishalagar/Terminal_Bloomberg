@@ -5,30 +5,61 @@
   background: var(--bg-void);
 }
 
-.main {
+/* The dashboard used to be split three ways inside a fixed 100vh — that's
+   the structural reason everything had to be small. Now it's a normal
+   scrolling page with intrinsically-sized cards. */
+.scrollArea {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 12px;
+  overflow-y: auto;
   background: var(--bg-void);
-  padding: 0 12px 12px;
-  overflow: hidden;
+  padding: var(--space-7) var(--gutter-app) var(--space-9);
+}
+
+.page {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-section);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--gap-panel);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: var(--gap-panel);
 }
 
 .left {
-  display: grid;
-  grid-template-rows: 1.3fr 1fr;
-  gap: 12px;
-  background: var(--bg-void);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-panel);
   min-height: 0;
 }
 
+.left > .panelSurface:first-child {
+  min-height: 460px;
+  max-height: 70vh;
+}
+.left > .panelSurface:last-child {
+  min-height: 320px;
+  max-height: 50vh;
+}
+
+.main > .panelSurface {
+  position: sticky;
+  top: var(--space-7);
+  max-height: calc(100vh - var(--head-h) - var(--space-9));
+}
+
 .panelSurface {
-  background: var(--bg-panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  composes: card from '../../styles/controls.module.css';
   overflow: hidden;
   min-height: 0;
   display: flex;
@@ -37,4 +68,18 @@
 .panelSurface > * {
   flex: 1;
   min-height: 0;
+}
+
+@media (max-width: 1180px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+  .main > .panelSurface {
+    position: static;
+    max-height: none;
+  }
+  .left > .panelSurface:first-child,
+  .left > .panelSurface:last-child {
+    max-height: none;
+  }
 }

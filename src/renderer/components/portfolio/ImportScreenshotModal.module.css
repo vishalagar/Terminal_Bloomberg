@@ -2,8 +2,7 @@
 .reviewStage {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-width: 420px;
+  gap: var(--space-4);
   font-family: var(--font-mono);
 }
 
@@ -11,12 +10,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 160px;
+  min-height: 220px;
   border: 1px dashed var(--line);
   border-radius: var(--radius);
   background: var(--bg-inset);
   cursor: pointer;
-  padding: 8px;
+  padding: var(--space-4);
 }
 .dropzone:focus {
   outline: none;
@@ -24,7 +23,7 @@
 }
 
 .dropzoneHint {
-  font-size: 11px;
+  font-size: var(--text-md);
   color: var(--text-tertiary);
   text-align: center;
 }
@@ -41,8 +40,8 @@
 
 .thumbGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-3);
   width: 100%;
 }
 
@@ -50,7 +49,7 @@
   position: relative;
   aspect-ratio: 1;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -60,17 +59,21 @@
   object-fit: cover;
 }
 
+/* Deliberate exception to the app's --tap-min (36px) floor: this button
+   floats over a 120px thumbnail, not a standalone control — 32px is as
+   large as it can go without overwhelming the thumbnail it sits on. */
 .thumbRemove {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  background: rgba(0, 0, 0, 0.6);
+  top: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(4px);
   border: none;
   color: #fff;
   border-radius: 50%;
-  width: 18px;
-  height: 18px;
-  font-size: 10px;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
   line-height: 1;
 }
 .thumbRemove:hover {
@@ -83,75 +86,51 @@
   justify-content: center;
   aspect-ratio: 1;
   border: 1px dashed var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: var(--text-md);
 }
 
 .counter {
-  font-size: 10px;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
   text-align: right;
 }
 
 .error {
   color: var(--down);
-  font-size: 11px;
+  font-size: var(--text-base);
   background: var(--down-dim);
   border: 1px solid var(--down);
   border-radius: var(--radius);
-  padding: 6px 8px;
+  padding: var(--space-3) var(--space-4);
 }
 
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 4px;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .submitButton {
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: var(--text-on-accent);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-.submitButton:hover {
-  filter: brightness(1.1);
-}
-.submitButton:disabled {
-  opacity: 0.5;
+  composes: btn btnPrimary from '../../styles/controls.module.css';
 }
 
 .cancelButton {
-  background: none;
-  border: 1px solid var(--line);
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-.cancelButton:hover {
-  border-color: var(--line-bright);
-  color: var(--text-primary);
+  composes: btn from '../../styles/controls.module.css';
 }
 
 .empty {
-  font-size: 12px;
+  font-size: var(--text-md);
   color: var(--text-tertiary);
 }
 
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 320px;
+  gap: var(--space-3);
+  max-height: 420px;
   overflow-y: auto;
 }
 
@@ -159,57 +138,43 @@
   display: grid;
   grid-template-columns: auto 1.4fr 0.7fr 0.8fr 0.8fr auto;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
+  min-height: var(--row-h-compact);
   position: relative;
 }
 
 .symbolInput,
 .numberInput {
-  background: var(--bg-inset);
-  border: 1px solid var(--line);
-  color: var(--text-primary);
-  border-radius: var(--radius-sm);
-  padding: 5px 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  composes: input from '../../styles/controls.module.css';
+  min-height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  font-size: var(--control-font-sm);
   width: 100%;
-}
-.symbolInput:focus,
-.numberInput:focus {
-  border-color: var(--accent);
 }
 
 .select {
-  background: var(--bg-inset);
-  border: 1px solid var(--line);
-  color: var(--text-primary);
-  border-radius: var(--radius-sm);
-  padding: 5px 4px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  composes: select from '../../styles/controls.module.css';
+  min-height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  font-size: var(--control-font-sm);
 }
 
 .removeButton {
-  background: none;
-  border: 1px solid var(--line);
-  color: var(--text-tertiary);
-  border-radius: var(--radius-sm);
-  padding: 4px 8px;
-  font-size: 11px;
+  composes: btn btnSm from '../../styles/controls.module.css';
 }
 .removeButton:hover {
-  border-color: var(--down);
   color: var(--down);
+  border-color: var(--down-dim);
 }
 
 .rowError {
   grid-column: 2 / -1;
   color: var(--down);
-  font-size: 10px;
+  font-size: var(--text-xs);
 }
 
 .rowNotice {
   grid-column: 2 / -1;
   color: var(--warning);
-  font-size: 10px;
+  font-size: var(--text-xs);
 }

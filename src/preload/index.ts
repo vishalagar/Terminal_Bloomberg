@@ -10,6 +10,8 @@ import type {
   MarketUpdatePayload,
   NewsUpdatePayload,
   ParsedHolding,
+  PortfolioHistoryRequest,
+  PortfolioHistoryResponse,
   PortfolioUpdatePayload,
   QuotesUpdatePayload,
   StockDetail,
@@ -116,6 +118,11 @@ const api = {
   ai: {
     parseScreenshot: (imageDataUrl: string): Promise<ParsedHolding[]> =>
       ipcRenderer.invoke('ai:parseScreenshot', imageDataUrl)
+  },
+
+  performance: {
+    history: (req: PortfolioHistoryRequest): Promise<PortfolioHistoryResponse> =>
+      ipcRenderer.invoke('portfolio:history', req)
   },
 
   telegram: {

@@ -1,0 +1,98 @@
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-section);
+  max-width: var(--content-max);
+  width: 100%;
+  margin-inline: auto;
+  padding: var(--space-7) var(--gutter-app) var(--space-9);
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.title {
+  composes: cardTitle from '../../styles/controls.module.css';
+}
+
+.currencyToggle {
+  display: flex;
+  gap: var(--space-2);
+}
+.currencyPill {
+  composes: pill from '../../styles/controls.module.css';
+}
+.currencyPillActive {
+  composes: pillActive from '../../styles/controls.module.css';
+}
+
+.spacer {
+  flex: 1;
+}
+
+.computedAt {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+}
+
+.refreshButton {
+  composes: btn from '../../styles/controls.module.css';
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--gap-panel);
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.chartCard {
+  composes: card from '../../styles/controls.module.css';
+  padding: var(--pad-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.disclaimer {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  line-height: var(--leading-body);
+  margin: 0;
+}
+
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.warning {
+  font-size: var(--text-sm);
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 24px;
+  color: var(--text-tertiary);
+  font-size: var(--text-md);
+  text-align: center;
+}

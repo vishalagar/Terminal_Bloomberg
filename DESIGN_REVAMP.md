@@ -350,3 +350,35 @@ the new accent.
    (`AddStockModal.submitButton`, `PortfolioTable.addButton`); modal
    backdrop blur; wire an actual theme toggle to the light tokens in
    `SettingsPanel` (tokens already defined, no UI hooked up yet).
+
+---
+
+## 5. Addendum — "Spacious" pass (2026-07-28)
+
+This spec above is the color/theme revamp and was fully implemented (verified:
+every migration-map color, every radius/padding bump in §4 landed in the
+committed CSS). It deliberately never touched control *size* — every button/
+input/tab still hardcoded 1–6px padding and 9–12px fonts, since §4's bumps were
+row/item padding only, not a new size tier. A second pass addressed that
+directly:
+
+- New control-size tier in `tokens.css`: `--control-h` 44px (default),
+  `--control-h-sm` 36px, `--control-h-lg` 52px, `--icon-btn` 44px. Type scale
+  retuned upward (`--text-base` 12→14px). Radii softened one more step
+  (`--radius-sm` 6→8px, `--radius` 10→12px, `--radius-lg` 16→20px).
+- New shared `src/renderer/styles/controls.module.css` — every button/input/
+  select/pill/card now `composes:` from one place instead of ~8 independently
+  drifted hand-rolled styles.
+- `AppShell` stopped being a fixed-100vh 3-way split and became a scrolling
+  page with intrinsically-sized cards — that structural change, not a padding
+  tweak, is what actually fixed the cramped feeling. A hero KPI row was added
+  above the portfolio grid.
+- The `TickerTape` referenced in item 6 above no longer exists — it was
+  removed in the same 2026-07-28 batch (see `CHANGELOG.md`).
+
+See `ARCHITECTURE.md`'s "UI Screens" section for the full breakdown (exact
+before/after sizes for every worst offender) and `CHANGELOG.md` for the
+user-facing summary. Not folded into §1–§4 above since those describe a
+specific, already-shipped, already-verified pass — this addendum is the
+honest record that a second pass happened afterward, for a different reason
+(control size, not color).

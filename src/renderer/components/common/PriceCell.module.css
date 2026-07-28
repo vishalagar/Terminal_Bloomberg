@@ -1,7 +1,7 @@
 .cell {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 10px;
   font-family: var(--font-mono);
   white-space: nowrap;
 }
@@ -11,6 +11,7 @@
 }
 
 .price {
+  font-size: var(--text-md);
   font-variant-numeric: tabular-nums;
 }
 
@@ -25,16 +26,16 @@
 }
 
 .change {
-  font-size: 11px;
+  font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
 }
 
 .badge {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.05em;
-  padding: 1px 4px;
+  padding: 2px 8px;
   border-radius: var(--radius-sm);
   line-height: 1.4;
 }

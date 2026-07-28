@@ -1,8 +1,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-width: 280px;
+  min-width: 420px;
   font-family: var(--font-mono);
 }
 
@@ -10,32 +9,43 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-4);
+  min-height: 76px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row:first-child {
+  padding-top: 0;
+}
+.row:last-child {
+  border-bottom: none;
 }
 
 .label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .labelTitle {
-  font-size: 12px;
+  font-size: var(--text-md);
   color: var(--text-primary);
 }
 
 .labelHint {
-  font-size: 10px;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
+  line-height: var(--leading-body);
+  max-width: 42ch;
 }
 
 .toggle {
   position: relative;
-  width: 36px;
-  height: 20px;
+  width: 52px;
+  height: 30px;
   background: var(--bg-inset);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 }
 .toggle::after {
@@ -43,8 +53,8 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--text-tertiary);
   transition:
@@ -56,65 +66,28 @@
   background: var(--accent-soft);
 }
 .toggleOn::after {
-  transform: translateX(16px);
+  transform: translateX(22px);
   background: var(--accent);
 }
 
 .select {
-  background: var(--bg-inset);
-  border: 1px solid var(--line);
-  color: var(--text-primary);
-  border-radius: var(--radius);
-  padding: 4px 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  composes: select from '../../styles/controls.module.css';
 }
 
 .button {
-  background: none;
-  border: 1px solid var(--line);
-  color: var(--text-secondary);
-  border-radius: var(--radius);
-  padding: 5px 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-.button:hover {
-  border-color: var(--line-bright);
-  color: var(--text-primary);
-}
-
-.keyRow {
-  display: flex;
-  gap: 6px;
-}
-
-.textInput {
-  background: var(--bg-inset);
-  border: 1px solid var(--line);
-  color: var(--text-primary);
-  border-radius: var(--radius);
-  padding: 4px 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  width: 160px;
-}
-.textInput:focus {
-  border-color: var(--accent);
+  composes: btn from '../../styles/controls.module.css';
 }
 
 .sectionTitle {
-  font-size: 10px;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-tertiary);
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  margin-top: 4px;
+  padding-top: 24px;
 }
 
 .statusLine {
-  font-size: 10px;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
 }
 
@@ -124,4 +97,14 @@
 
 .statusErr {
   color: var(--danger);
+}
+
+.keyRow {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.textInput {
+  composes: input from '../../styles/controls.module.css';
+  width: 220px;
 }

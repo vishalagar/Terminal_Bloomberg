@@ -220,7 +220,7 @@ export function ImportScreenshotModal({ onClose }: { onClose: () => void }): JSX
   }
 
   return (
-    <Modal title="IMPORT SCREENSHOTS" onClose={onClose}>
+    <Modal title="IMPORT SCREENSHOTS" onClose={onClose} size="md">
       {stage !== 'review' && (
         <div className={styles.captureStage}>
           <div

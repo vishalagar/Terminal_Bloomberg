@@ -111,36 +111,103 @@ Holding { id, symbol, exchange: NSE|BSE|US, yahooSymbol,
 
 ## UI Screens
 
-Single dense dashboard, no routing, built in Phase D via the `frontend-design` skill, then modernized
-2026-07-23 (the "Clean Desk" revamp — see `DESIGN_REVAMP.md` for the full token spec). Direction: a
-modern layered-dark fintech dashboard — cool neutral near-black surfaces (`--bg-void #0a0c10`) in soft
-elevation steps (10–16px rounded cards + shadow, not hairline-bordered flat panes), **one** confident
-azure accent (`--accent #3d8bff`) for every interactive/brand moment, with the old amber demoted to a
-narrow warning-gold (`--warning #e8a33d`) reserved for caution/off-hours (pre-market, stale data, the
-"you hold this" news tag). Green `#2ecc81`/red `#ff5252` keep direction coding. Section headers are plain
-bold neutral text (not color-shouted) so it reads as a refined SaaS dashboard, not a terminal emulator,
-while dense tables + tabular mono numerals keep it a serious tool. System fonts only (Segoe UI Variable
-for display/body, Cascadia Mono for numeric data — no bundled/CDN font files; the renderer's CSP is
-`default-src 'self'`, with `script-src 'self'` relaxed to also allow
-`'unsafe-inline' 'unsafe-eval'` **in dev only** via a `transformIndexHtml` plugin in `electron.vite.config.ts`,
-since Vite's dev server injects an inline React-Refresh/HMR script the strict policy would otherwise block —
-blanking the dev window; the packaged build keeps the strict policy). Layout: `MarketStatusBar` at
-top, then a 2-column grid (portfolio+watchlist stacked left as floating cards, news right), real 12px
-spacing between cards (the original hairline-divider grid was replaced in the Clean Desk revamp). The
-scrolling `TickerTape` marquee from the original revamp was removed post-launch — the Portfolio Table's
-own market filter (below) covers the same "what am I holding" glance without a second animated element.
-1. Market Status Bar — US + NSE/BSE session badges, ET/IST clocks, live/stale indicator, refresh + settings entry points.
+No routing, three top-level views (DASHBOARD / PERFORMANCE / CALLS) switched via `MarketStatusBar`'s
+tabs. Built in Phase D via the `frontend-design` skill, modernized 2026-07-23 (the "Clean Desk" revamp
+— see `DESIGN_REVAMP.md`), then given a second, more aggressive "spacious" pass 2026-07-28 that's the
+subject of this section — same palette/accent system as Clean Desk, but a genuinely larger control-size
+tier and a scrolling page layout replacing the old fixed-100vh split.
+
+**Spacious tier (2026-07-28).** The Clean Desk revamp fixed the palette but never touched control size —
+`tokens.css`'s type/spacing scales were defined but referenced nowhere in the renderer, so every button/
+input/tab still hardcoded 1–6px padding and 9–12px fonts (worst offenders: `.rowButton` in the
+Portfolio/Watchlist tables at `1px 6px` padding, `Modal`'s close button at 22×22px). This pass:
+- Retuned the type scale upward (`--text-base` 12→14px, etc.) and added a **control size tier**
+  (`--control-h` 44px default, `--control-h-sm` 36px, `--control-h-lg` 52px, `--icon-btn` 44px) — the
+  actual fix, since no "comfortable" tier existed before. Nothing interactive renders below 36px/14px
+  except one documented exception (`ImportScreenshotModal`'s thumbnail-remove button, 32px, since it
+  floats over a 120px thumbnail rather than being a standalone control).
+- New `styles/controls.module.css` — shared `.btn`/`.btnPrimary`/`.iconBtn`/`.input`/`.select`/`.pill`/
+  `.card`/`.cardHeader` primitives, consumed via CSS-Modules `composes:` from every component's own
+  `.module.css` (all `components/*` subfolders sit one level under `components/`, so the relative
+  import path — `../../styles/controls.module.css` — is uniform everywhere).
+- `AppShell` stopped dividing a fixed 100vh three ways (`.main` grid + `.left` grid) and became a
+  **scrolling page** (`.scrollArea` → centered `.page`, `max-width: 1560px`) with intrinsically-sized
+  cards — the structural reason everything used to be cramped. A new hero KPI row (`StatTile`s off
+  `portfolioStore`'s `totals`) sits above the portfolio/watchlist/news grid; News is `position: sticky`
+  in its own column so it stays visible while the left column scrolls. Collapses to one column under
+  1180px.
+- Radii softened one step (`--radius-sm` 6→8px, `--radius` 10→12px, `--radius-lg` 16→20px); modals
+  gained a `size?: 'sm'|'md'|'lg'` prop (`--modal-w-*` tokens) instead of each hardcoding its own
+  min-width, and their body now scrolls internally (header/footer stay pinned) rather than the whole
+  panel growing past the viewport.
+- Portfolio/Watchlist/Calls tables keep `<table>` (not card-rows) — deliberately: sortable multi-column
+  numeric comparison is the point, and the density complaint was a row-height/control-size problem, not
+  a layout-type problem. Row height went from ~28px to `--row-h` 56px (44px for the compact Watchlist/
+  News lists).
+- The scrolling `TickerTape` marquee from the original revamp was removed post-launch — the Portfolio
+  Table's market filter (below) and the new hero row cover the same "what am I holding" glance without a
+  second animated element.
+
+1. Market Status Bar — 60px, US + NSE/BSE session badges, ET/IST clocks, live/stale indicator, refresh (44px) + settings (44×44 icon-only) entry points, and the three view tabs.
 2. Portfolio Table — price, day change, value, P&L, sortable, per-currency (USD/INR) footer totals. ALL/US/INDIA pill filter (INDIA = NSE+BSE combined) narrows both the rows and the footer subtotals — filtering is client-side over the same `holdings` the store already has, no new IPC.
 3. Watchlist Table — same price cells, no P&L, own inline add-symbol form.
 4. News Feed — region filter (All/US/India) + a **★ MINE** toggle; headlines mentioning a held/watched ticker or company name are highlighted (amber rail + chip). Opens externally via `shell:openExternal`.
 5. Add/Edit Stock modal — symbol+exchange (immutable once created), qty, avg price/amount toggle, optional date/note; only basic required-field checks client-side, main's `portfolioStore.ts` validation errors surface verbatim.
 6. Import Screenshot modal — up to 10 portfolio screenshots at once (thumbnail grid, drag/click/paste all append), each parsed independently via `aiService.ts`'s OpenAI vision call (`Promise.allSettled` — one bad screenshot doesn't block the rest) into a single editable review table before bulk-adding. Rows that match an existing holding or an earlier row in the same batch (same symbol+exchange) show a live "will merge, not duplicate" notice, since `portfolioStore.add` folds duplicates together rather than creating a second row (see Portfolio Model above).
 7. Settings modal — launch-at-login toggle, refresh-now, preferred-currency (local-only via `localStorage`, orders the footer totals — no FX conversion, per Portfolio Model above), OpenAI API key, Telegram bot config (see Telegram Bot section below).
-8. Stock Detail modal — click any symbol (portfolio/watchlist/ticker) → `stock:detail` (`stockDetailService.ts`): price-history chart (1D/1M/6M, inline SVG) + day/52-week ranges/volume from the v8 chart endpoint (reliable), plus best-effort market cap / P/E / EPS / quarterly-earnings bars / next-earnings + dividend dates from the crumb-authed v10 `quoteSummary` (brittle — degrades to an "unavailable" note, chart still renders).
-9. Calls View — top-level dashboard tab (CALLS, alongside DASHBOARD; toggle via `C` key or click MarketStatusBar tab). Dense 10-column table: Instrument, Strategy badge, Side, Status, Entry, Stop, Target, Current/Δ, R:R, Confidence. Click-to-expand rows show strategy rationale (entry condition, confirmation checks) and a CSS range visual (entry→stop→target as colored zones, live-price marker). Regime banner at top with ambient pulse-speed dot whose animation speed encodes VIX regime (PANIC→fast, NORMAL→slow). Pill filters (Strategy / Side / Instrument Type) for sorting. Always-visible "advisory only" disclaimer. Loading skeleton, empty state, and stale-data indicators.
+8. Stock Detail modal — click any symbol (portfolio/watchlist) → `stock:detail` (`stockDetailService.ts`): price-history chart (1D/1M/6M, via the shared `common/LineChart` — see Portfolio Performance below) + day/52-week ranges/volume from the v8 chart endpoint (reliable), plus best-effort market cap / P/E / EPS / quarterly-earnings bars / next-earnings + dividend dates from the crumb-authed v10 `quoteSummary` (brittle — degrades to an "unavailable" note, chart still renders).
+9. Performance View — top-level tab (see Portfolio Performance section below).
+10. Calls View — top-level tab (toggle via `C` key or click MarketStatusBar tab). Dense 10-column table: Instrument, Strategy badge, Side, Status, Entry, Stop, Target, Current/Δ, R:R, Confidence. Click-to-expand rows show strategy rationale (entry condition, confirmation checks) and a CSS range visual (entry→stop→target as colored zones, live-price marker). Regime banner at top with ambient pulse-speed dot whose animation speed encodes VIX regime (PANIC→fast, NORMAL→slow). Pill filters (Strategy / Side / Instrument Type) for sorting. Always-visible "advisory only" disclaimer. Loading skeleton, empty state, and stale-data indicators.
 
-Shared `common/PriceCell` (color, sign, PRE/POST badge, stale dimming) used in both tables. A few
-keyboard shortcuts for a dense terminal app: `N` opens Add Holding, `R` refreshes now, `Escape` closes whichever modal is open (ignored while typing in a field, a modal is already open, or a modifier key is held, so OS/browser shortcuts stay intact), `C` toggles between DASHBOARD and CALLS views.
+Shared `common/PriceCell` (color, sign, PRE/POST badge, stale dimming) used in both tables, and
+`common/LineChart` (hand-rolled SVG, hover tooltip, drag-to-select a sub-range with a delta label — no
+charting library) used by both the Stock Detail modal and Performance View. Keyboard shortcuts: `N` opens
+Add Holding, `R` refreshes now, `C` toggles CALLS, `P` toggles PERFORMANCE, `Escape` closes whichever
+modal is open (ignored while typing in a field, a modal is already open, or a modifier key is held, so
+OS/browser shortcuts stay intact).
+
+## Portfolio Performance
+
+`services/portfolioHistoryService.ts` (main process) + `PerformanceView.tsx` (renderer, `PERFORMANCE`
+tab) chart total portfolio value over a user-picked date range with a stats panel. Request/response only
+(`portfolio:history` IPC handle, no push channel) — unlike quotes/calls, a historical curve for a
+user-chosen range has no live aspect beyond one optional trailing live point.
+
+**This is an approximation, not a transaction ledger — surfaced as a disclaimer under the chart.** There
+is no persisted daily portfolio-value snapshot anywhere in this app, and `Holding.purchaseDate` is an
+unvalidated, often-blank optional field (screenshot-imported holdings don't even have it). So the series
+reconstructs "what would this exact portfolio (current quantities) have been worth on each past date,"
+counting a holding only from its `createdAt` onward (never `purchaseDate`) — not a true account of
+quantity changes over time.
+
+- **Data**: reuses `calls/candles.ts`'s `fetchAllDaily` (bounded-concurrency worker pool, already built
+  for the Calls engine) rather than a new fetcher. Yahoo's chart endpoint only takes canned range
+  strings, not explicit date bounds, so the service picks the smallest canned range covering the
+  request and trims to the exact window after fetching (keeping one earlier bar per symbol to seed
+  forward-fill). A 20h in-memory cache (keyed on range+symbol-set) avoids re-fetching on every preset
+  click.
+- **Currency**: USD and INR holdings are never combined into one series (same no-FX policy as the
+  Portfolio Model) — up to two independent `PortfolioCurrencySeries`, each with its own date grid (US
+  and India have different trading calendars).
+- **Stats** (`shared/performanceMath.ts`, pure, shared by main and renderer): a Modified-Dietz-style
+  flow adjustment nets out "money added" from "actual return" — adding a holding shows up in the naive
+  "Value change" tile but does NOT spike the headline time-weighted `returnPercent`. Also: max drawdown
+  (computed on the return index, not raw value, so a new holding can't manufacture a fake drawdown),
+  best/worst day, annualized volatility, CAGR (≥180-day ranges only), and per-holding contributors.
+  Deliberately excluded for lack of a data source: Sharpe/Sortino (no risk-free rate), beta (no
+  benchmark), dividends, realized P&L.
+- **Chart**: `common/LineChart.tsx`, generalized from the Stock Detail modal's original inline chart.
+  Drag-selecting a sub-range recomputes every stat via the exact same `performanceMath` functions used
+  for the full range, so the numbers can never drift between the two.
+
+## Telegram Bot
+
+`services/telegramService.ts` long-polls the Bot API (`getUpdates`/`sendMessage`, raw `fetch`,
+no SDK — same convention as `aiService.ts`'s OpenAI call) from inside the main process. It only
+runs while this app is running — no separate server, no webhook, no inbound port.
+
+- **Alerts**: subscribes to `callsService.ts`'s `callsEvents`; on a genuinely new F&O call it
+  sends a message with the full rationale. Dedup key is `strategy|yahooSymbol|side|entry`, **not**
 
 ## Telegram Bot
 

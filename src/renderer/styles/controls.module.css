@@ -1,0 +1,154 @@
+/**
+ * Shared control/card primitives for the "spacious" redesign (2026-07-28).
+ * Consumed via CSS-Modules `composes: X from '../../styles/controls.module.css'`
+ * (all `components/*` subfolders are one level under `components/`, so the
+ * relative path is uniform everywhere). Centralizing these kills ~8 near-
+ * duplicate button/input styles that had each drifted to a different size.
+ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--control-gap);
+  min-height: var(--control-h);
+  padding: 0 var(--control-px);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--control-font);
+  font-weight: var(--control-weight);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: var(--line-bright);
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+
+.btnPrimary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+}
+.btnPrimary:hover {
+  filter: brightness(1.08);
+  border-color: var(--accent);
+}
+
+.btnGhost {
+  background: none;
+  color: var(--text-secondary);
+}
+.btnGhost:hover {
+  color: var(--text-primary);
+}
+
+.btnDanger:hover {
+  color: var(--down);
+  border-color: var(--down-dim);
+}
+
+.btnSm {
+  min-height: var(--control-h-sm);
+  padding: 0 var(--control-px-sm);
+  font-size: var(--control-font-sm);
+  border-radius: var(--radius-sm);
+}
+
+.btnLg {
+  min-height: var(--control-h-lg);
+  padding: 0 var(--control-px-lg);
+  font-size: var(--text-md);
+}
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.iconBtn:hover {
+  background: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+.iconBtnSm {
+  width: var(--icon-btn-sm);
+  height: var(--icon-btn-sm);
+  font-size: 14px;
+}
+
+.input,
+.select {
+  min-height: var(--control-h);
+  padding: 0 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--control-font);
+}
+.input:focus,
+.select:focus {
+  border-color: var(--accent);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h-sm);
+  padding: 0 var(--control-px);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text-tertiary);
+  font-family: var(--font-body);
+  font-size: var(--control-font);
+  white-space: nowrap;
+}
+.pill:hover {
+  color: var(--text-primary);
+  border-color: var(--line-bright);
+}
+.pillActive {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: var(--accent-soft);
+}
+
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 64px;
+  padding: var(--pad-card-y) var(--pad-card-x);
+  border-bottom: 1px solid var(--line);
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
